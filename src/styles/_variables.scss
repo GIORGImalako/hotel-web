@@ -1,0 +1,143 @@
+// HOTEL + Color System & Design Tokens
+$obsidian: #0A0A0C;
+$charcoal: #141418;
+$charcoal-elevated: #1B1B21;
+$gold: #D4AF37;
+$champagne: #E5C158;
+$gold-deep: #9A7B2C;
+$ivory: #F5F5F0;
+$muted: #9E9EA8;
+$border-gold: rgba(212, 175, 55, 0.25);
+$border-gold-subtle: rgba(212, 175, 55, 0.12);
+$border-gold-strong: rgba(229, 193, 88, 0.55);
+
+// Typography Stacks
+$font-serif: 'Playfair Display', Georgia, serif;
+$font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+// Easing Curves
+$ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+
+// Mixins
+@mixin glass-panel($bg-alpha: 0.72, $blur: 18px, $border-alpha: 0.25) {
+  background: rgba(20, 20, 24, $bg-alpha);
+  backdrop-filter: blur($blur);
+  -webkit-backdrop-filter: blur($blur);
+  border: 1px solid rgba(212, 175, 55, $border-alpha);
+}
+
+@mixin metallic-gold-text {
+  background: linear-gradient(
+    135deg,
+    #f6e3a1 0%,
+    $champagne 28%,
+    $gold 58%,
+    #b18a28 84%,
+    #f3dc93 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@mixin metallic-gold-gradient {
+  background: linear-gradient(
+    135deg,
+    #b68e28 0%,
+    $gold 36%,
+    $champagne 68%,
+    #f0d57d 100%
+  );
+}
+
+@mixin luxury-card-hover {
+  transition:
+    transform 0.55s $ease-luxury,
+    border-color 0.45s $ease-luxury,
+    box-shadow 0.55s $ease-luxury;
+
+  &:hover {
+    transform: translateY(-4px);
+    border-color: $border-gold-strong;
+    box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.85), 0 0 32px rgba(212, 175, 55, 0.14);
+  }
+}
+
+@mixin custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 175, 55, 0.45) $obsidian;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: $obsidian;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(212, 175, 55, 0.45), rgba(154, 123, 44, 0.55));
+    border-radius: 9999px;
+    border: 2px solid $obsidian;
+
+    &:hover {
+      background: $champagne;
+    }
+  }
+}
+
+// Keyframe Animations
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes goldShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes heroSlowZoom {
+  0% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ambientPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}

@@ -1,0 +1,147 @@
+@use './variables' as *;
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  background-color: $obsidian;
+  color: $ivory;
+  @include custom-scrollbar;
+}
+
+body {
+  background-color: $obsidian;
+  color: $ivory;
+  font-family: $font-sans;
+  overflow-x: hidden;
+}
+
+input[type='date'] {
+  color-scheme: dark;
+
+  &::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.85;
+    filter: invert(0.76) sepia(0.55) saturate(3.2) hue-rotate(8deg);
+    transition: opacity 0.2s ease;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
+
+.metallic-gold-text {
+  @include metallic-gold-text;
+  animation: goldShimmer 9s ease infinite;
+}
+
+.metallic-gold-btn {
+  @include metallic-gold-gradient;
+  color: $obsidian;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  transition:
+    transform 0.3s $ease-luxury,
+    box-shadow 0.35s $ease-luxury,
+    filter 0.3s ease;
+
+  &:hover {
+    filter: brightness(1.06);
+    box-shadow: 0 10px 30px -6px rgba(212, 175, 55, 0.45);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.glass-panel {
+  @include glass-panel(0.76, 20px, 0.25);
+}
+
+.glass-panel-subtle {
+  @include glass-panel(0.55, 16px, 0.18);
+}
+
+.luxury-card {
+  background: linear-gradient(180deg, rgba(24, 24, 30, 0.92) 0%, rgba(16, 16, 20, 0.98) 100%);
+  border: 1px solid $border-gold;
+  @include luxury-card-hover;
+}
+
+.hero-bg-zoom {
+  animation: heroSlowZoom 22s ease-in-out infinite alternate;
+}
+
+.hero-scrim {
+  background:
+    radial-gradient(circle at 75% 22%, rgba(212, 175, 55, 0.14), transparent 52%),
+    linear-gradient(180deg, rgba(10, 10, 12, 0.72) 0%, rgba(10, 10, 12, 0.48) 42%, rgba(10, 10, 12, 0.94) 100%);
+}
+
+.gold-hairline {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.5), transparent);
+}
+
+.modal-animate-in {
+  animation: modalSlideIn 0.38s $ease-luxury forwards;
+}
+
+.ambient-glow {
+  animation: ambientPulse 6s ease-in-out infinite;
+}
+
+// Scroll-reveal transitions
+.reveal-base {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.85s $ease-luxury,
+    transform 0.85s $ease-luxury;
+  will-change: opacity, transform;
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-delay-1 {
+  transition-delay: 100ms;
+}
+
+.reveal-delay-2 {
+  transition-delay: 200ms;
+}
+
+.reveal-delay-3 {
+  transition-delay: 300ms;
+}
+
+.luxury-scrollbar {
+  @include custom-scrollbar;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal-base {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .hero-bg-zoom,
+  .metallic-gold-text,
+  .ambient-glow {
+    animation: none;
+  }
+}
