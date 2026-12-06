@@ -9,7 +9,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { ADDONS, SUITES } from '../data/hotelData';
+import { useLanguage } from '../hooks/useLanguage';
 import type {
   Addon,
   BookingConfirmation,
@@ -36,25 +36,7 @@ interface BookingModalProps {
   readonly onClose: () => void;
 }
 
-const ARRIVAL_OPTIONS: readonly LuxurySelectOption[] = [
-  '15:00 · Standard Sanctuary Arrival',
-  '17:00 · Sunset Reception',
-  '19:00 · Evening Concierge Meet',
-  '21:00 · Late Night Private Check-in',
-  'Private Transfer · Coordinate via Chauffeur',
-].map((label) => ({ value: label, label }));
-
-const SUITE_OPTIONS: readonly LuxurySelectOption[] = SUITES.map((suite) => ({
-  value: suite.id,
-  label: `${suite.name} (${formatCurrency(suite.pricePerNight)}/night)`,
-}));
-
-const GUEST_OPTIONS: readonly LuxurySelectOption[] = [1, 2, 3, 4, 5, 6].map(
-  (num) => ({
-    value: String(num),
-    label: `${num} ${num === 1 ? 'Guest' : 'Guests'}`,
-  })
-);
+const GUEST_NUMBERS: readonly number[] = [1, 2, 3, 4, 5, 6];
 
 function buildInitialFormData(state: BookingInitialState): BookingFormData {
   return {
@@ -68,7 +50,7 @@ function buildInitialFormData(state: BookingInitialState): BookingFormData {
     guestName: '',
     guestEmail: '',
     guestPhone: '',
-    arrivalTime: ARRIVAL_OPTIONS[0].value,
+    arrivalTime: '0',
     specialRequests: '',
   };
 }
@@ -78,10 +60,8 @@ function generateReferenceCode(): string {
   return `HP-${randomDigits}`;
 }
 
-export function BookingModal({
-  initialState,
-  onClose,
-}: BookingModalProps) {
+export function BookingModal({ initialState, onClose }: BookingModalProps) {
+  const { locale, dictionary, suites, addons } = useLanguage();
   const [formData, setFormData] = useState<BookingFormData>(() =>
     buildInitialFormData(initialState)
   );
@@ -107,14 +87,41 @@ export function BookingModal({
     };
   }, [onClose]);
 
+  const suiteOptions = useMemo<readonly LuxurySelectOption[]>(
+    () =>
+      suites.map((suite) => ({
+        value: suite.id,
+        label: `${suite.name} (${formatCurrency(suite.pricePerNight)}${dictionary.booking.summaryNightRateSeparator})`,
+      })),
+    [suites, dictionary]
+  );
+
+  const guestOptions = useMemo<readonly LuxurySelectOption[]>(
+    () =>
+      GUEST_NUMBERS.map((num) => ({
+        value: String(num),
+        label: dictionary.grammar.formatGuests(num),
+      })),
+    [dictionary]
+  );
+
+  const arrivalOptions = useMemo<readonly LuxurySelectOption[]>(
+    () =>
+      dictionary.booking.arrivalOptions.map((label, index) => ({
+        value: String(index),
+        label,
+      })),
+    [dictionary]
+  );
+
   const selectedSuite = useMemo(
-    () => SUITES.find((suite) => suite.id === formData.suiteId) ?? SUITES[0],
-    [formData.suiteId]
+    () => suites.find((suite) => suite.id === formData.suiteId) ?? suites[0],
+    [suites, formData.suiteId]
   );
 
   const selectedAddons = useMemo<readonly Addon[]>(
-    () => ADDONS.filter((addon) => formData.selectedAddonIds.includes(addon.id)),
-    [formData.selectedAddonIds]
+    () => addons.filter((addon) => formData.selectedAddonIds.includes(addon.id)),
+    [addons, formData.selectedAddonIds]
   );
 
   const rawNights = calculateNights(formData.checkIn, formData.checkOut);
@@ -156,24 +163,26 @@ export function BookingModal({
   const validateForm = (): BookingValidationErrors => {
     const nextErrors: BookingValidationErrors = {};
     if (!formData.checkIn) {
-      nextErrors.checkIn = 'Please select a check-in date.';
+      nextErrors.checkIn = dictionary.booking.errors.checkIn;
     }
     if (!formData.checkOut || rawNights < 1) {
-      nextErrors.checkOut = 'Check-out must be at least 1 night after check-in.';
+      nextErrors.checkOut = dictionary.booking.errors.checkOut;
     }
     if (selectedSuite && formData.guests > selectedSuite.maxGuests) {
-      nextErrors.guests = `${selectedSuite.name} accommodates up to ${selectedSuite.maxGuests} guests.`;
+      nextErrors.guests = dictionary.booking.errors.maxGuests
+        .replace('{suite}', selectedSuite.name)
+        .replace('{max}', String(selectedSuite.maxGuests));
     }
     if (formData.guestName.trim().length < 2) {
-      nextErrors.guestName = 'Please enter your full name.';
+      nextErrors.guestName = dictionary.booking.errors.guestName;
     }
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailPattern.test(formData.guestEmail.trim())) {
-      nextErrors.guestEmail = 'Please enter a valid email address.';
+      nextErrors.guestEmail = dictionary.booking.errors.guestEmail;
     }
     const digitsCount = formData.guestPhone.replace(/\D/g, '').length;
     if (digitsCount < 7) {
-      nextErrors.guestPhone = 'Please provide a reachable phone number.';
+      nextErrors.guestPhone = dictionary.booking.errors.guestPhone;
     }
     return nextErrors;
   };
@@ -204,12 +213,14 @@ export function BookingModal({
     });
   };
 
+  const confirmedSuiteName = selectedSuite.name;
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="booking-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-md sm:p-6"
+      className="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-3 backdrop-blur-md sm:p-6"
       onClick={onClose}
     >
       <div
@@ -219,20 +230,29 @@ export function BookingModal({
         {/* Top Modal Header */}
         <div className="sticky top-0 z-20 flex items-center justify-between border-b border-gold/20 bg-charcoal/95 px-6 py-5 backdrop-blur-lg sm:px-8">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-gold">
-              Private Concierge Desk
+            <p
+              data-i18n="booking.conciergeEyebrow"
+              className="text-[10px] font-semibold uppercase tracking-[0.26em] text-gold"
+            >
+              {dictionary.booking.conciergeEyebrow}
             </p>
             <h2
               id="booking-modal-title"
+              data-i18n={
+                confirmation ? 'booking.confirmedTitle' : 'booking.modalTitle'
+              }
               className="mt-1 font-serif text-xl font-medium text-ivory sm:text-2xl"
             >
-              {confirmation ? 'Reservation Confirmed' : 'Curate Your Sanctuary Stay'}
+              {confirmation
+                ? dictionary.booking.confirmedTitle
+                : dictionary.booking.modalTitle}
             </h2>
           </div>
 
           <button
             type="button"
-            aria-label="Close booking dialog"
+            aria-label={dictionary.booking.closeAria}
+            data-i18n-aria="booking.closeAria"
             onClick={onClose}
             className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/30 bg-obsidian/80 text-ivory transition-colors hover:border-champagne hover:text-champagne"
           >
@@ -248,63 +268,84 @@ export function BookingModal({
                 <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
               </div>
 
-              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.28em] text-gold">
-                Reference · {confirmation.referenceCode}
+              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">
+                <span data-i18n="booking.confirmation.referencePrefix">
+                  {dictionary.booking.confirmation.referencePrefix}
+                </span>{' '}
+                · {confirmation.referenceCode}
               </p>
               <h3 className="mt-2 font-serif text-3xl font-medium text-ivory">
-                We Await Your Arrival, {confirmation.guestName}
+                <span data-i18n="booking.confirmation.awaitArrivalPrefix">
+                  {dictionary.booking.confirmation.awaitArrivalPrefix}
+                </span>{' '}
+                {confirmation.guestName}
               </h3>
               <p className="mt-3 text-sm font-light leading-relaxed text-muted">
-                Your private butler has prepared your dossier and dispatched a
-                signed itinerary to{' '}
-                <span className="text-ivory">{confirmation.guestEmail}</span>.
+                <span data-i18n="booking.confirmation.dispatchedPrefix">
+                  {dictionary.booking.confirmation.dispatchedPrefix}
+                </span>{' '}
+                <span className="text-ivory">{confirmation.guestEmail}</span>
+                {dictionary.booking.confirmation.dispatchedSuffix}
               </p>
 
               <div className="mt-8 grid grid-cols-1 gap-4 rounded-2xl border border-gold/20 bg-charcoal/80 p-5 text-left sm:grid-cols-2">
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-muted">
-                    Residence
+                  <p
+                    data-i18n="booking.confirmation.residenceLabel"
+                    className="text-[10px] uppercase tracking-[0.18em] text-muted"
+                  >
+                    {dictionary.booking.confirmation.residenceLabel}
                   </p>
                   <p className="mt-1 font-serif text-base text-ivory">
-                    {confirmation.suiteName}
+                    {confirmedSuiteName}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-muted">
-                    Occupancy
+                  <p
+                    data-i18n="booking.confirmation.occupancyLabel"
+                    className="text-[10px] uppercase tracking-[0.18em] text-muted"
+                  >
+                    {dictionary.booking.confirmation.occupancyLabel}
                   </p>
                   <p className="mt-1 text-sm text-ivory">
-                    {confirmation.guests}{' '}
-                    {confirmation.guests === 1 ? 'Guest' : 'Guests'} ·{' '}
-                    {confirmation.nights}{' '}
-                    {confirmation.nights === 1 ? 'Night' : 'Nights'}
+                    {dictionary.grammar.formatGuests(confirmation.guests)} ·{' '}
+                    {dictionary.grammar.formatNights(confirmation.nights)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-muted">
-                    Check-in
+                  <p
+                    data-i18n="booking.confirmation.checkInLabel"
+                    className="text-[10px] uppercase tracking-[0.18em] text-muted"
+                  >
+                    {dictionary.booking.confirmation.checkInLabel}
                   </p>
                   <p className="mt-1 text-sm text-ivory">
-                    {formatReadableDate(confirmation.checkIn)}
+                    {formatReadableDate(confirmation.checkIn, locale)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-muted">
-                    Check-out
+                  <p
+                    data-i18n="booking.confirmation.checkOutLabel"
+                    className="text-[10px] uppercase tracking-[0.18em] text-muted"
+                  >
+                    {dictionary.booking.confirmation.checkOutLabel}
                   </p>
                   <p className="mt-1 text-sm text-ivory">
-                    {formatReadableDate(confirmation.checkOut)}
+                    {formatReadableDate(confirmation.checkOut, locale)}
                   </p>
                 </div>
               </div>
 
-              {confirmation.selectedAddons.length > 0 && (
+              {selectedAddons.length > 0 && (
                 <div className="mt-5 rounded-2xl border border-gold/15 bg-charcoal/50 p-4 text-left">
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-gold">
-                    Included Bespoke Enhancements
+                  <p
+                    data-i18n="booking.confirmation.includedEnhancements"
+                    className="text-[10px] uppercase tracking-[0.18em] text-gold"
+                  >
+                    {dictionary.booking.confirmation.includedEnhancements}
                   </p>
                   <ul className="mt-2 space-y-1.5 text-xs text-ivory/85">
-                    {confirmation.selectedAddons.map((addon) => (
+                    {selectedAddons.map((addon) => (
                       <li key={addon.id} className="flex items-center gap-2">
                         <Check className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
                         <span>{addon.name}</span>
@@ -315,8 +356,11 @@ export function BookingModal({
               )}
 
               <div className="mt-6 flex items-center justify-between border-t border-gold/20 pt-5">
-                <span className="text-xs uppercase tracking-[0.2em] text-muted">
-                  Guaranteed Stay Total
+                <span
+                  data-i18n="booking.confirmation.guaranteedTotal"
+                  className="text-xs uppercase tracking-[0.18em] text-muted"
+                >
+                  {dictionary.booking.confirmation.guaranteedTotal}
                 </span>
                 <span className="font-serif text-2xl font-semibold metallic-gold-text">
                   {formatCurrency(confirmation.totalAmount)}
@@ -326,17 +370,19 @@ export function BookingModal({
               <div className="mt-8 flex flex-wrap justify-center gap-4">
                 <button
                   type="button"
+                  data-i18n="booking.confirmation.modifyPreferences"
                   onClick={() => setConfirmation(null)}
-                  className="rounded-full border border-gold/35 px-6 py-3 text-xs uppercase tracking-[0.2em] text-ivory transition-colors hover:border-champagne hover:text-champagne"
+                  className="rounded-full border border-gold/35 px-6 py-3 text-xs uppercase tracking-[0.18em] text-ivory transition-colors hover:border-champagne hover:text-champagne"
                 >
-                  Modify Preferences
+                  {dictionary.booking.confirmation.modifyPreferences}
                 </button>
                 <button
                   type="button"
+                  data-i18n="booking.confirmation.returnToHotel"
                   onClick={onClose}
-                  className="metallic-gold-btn rounded-full px-7 py-3 text-xs uppercase tracking-[0.2em]"
+                  className="metallic-gold-btn rounded-full px-7 py-3 text-xs uppercase tracking-[0.18em]"
                 >
-                  Return To HOTEL +
+                  {dictionary.booking.confirmation.returnToHotel}
                 </button>
               </div>
             </div>
@@ -351,15 +397,20 @@ export function BookingModal({
             <div className="space-y-7 lg:col-span-7">
               {/* Dates & Guests */}
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-[0.24em] text-champagne">
-                  1. Stay Dates &amp; Residence
+                <h3
+                  data-i18n="booking.step1"
+                  className="text-xs font-semibold uppercase tracking-[0.22em] text-champagne"
+                >
+                  {dictionary.booking.step1}
                 </h3>
 
                 <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <label className="flex flex-col gap-1.5">
-                    <span className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-muted">
+                    <span className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-muted">
                       <Calendar className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
-                      Check-in
+                      <span data-i18n="booking.checkIn">
+                        {dictionary.booking.checkIn}
+                      </span>
                     </span>
                     <input
                       type="date"
@@ -369,14 +420,16 @@ export function BookingModal({
                       className="h-11 rounded-xl border border-gold/25 bg-obsidian px-3.5 text-sm text-ivory focus:border-champagne focus:outline-none"
                     />
                     {errors.checkIn && (
-                      <span className="text-xs text-amber-400">{errors.checkIn}</span>
+                      <span className="text-xs text-status-error">{errors.checkIn}</span>
                     )}
                   </label>
 
                   <label className="flex flex-col gap-1.5">
-                    <span className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-muted">
+                    <span className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-muted">
                       <Calendar className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
-                      Check-out
+                      <span data-i18n="booking.checkOut">
+                        {dictionary.booking.checkOut}
+                      </span>
                     </span>
                     <input
                       type="date"
@@ -389,20 +442,24 @@ export function BookingModal({
                       className="h-11 rounded-xl border border-gold/25 bg-obsidian px-3.5 text-sm text-ivory focus:border-champagne focus:outline-none"
                     />
                     {errors.checkOut && (
-                      <span className="text-xs text-amber-400">{errors.checkOut}</span>
+                      <span className="text-xs text-status-error">{errors.checkOut}</span>
                     )}
                   </label>
                 </div>
 
                 <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="flex flex-col gap-1.5">
-                    <span className="text-[11px] uppercase tracking-[0.18em] text-muted">
-                      Selected Suite
+                    <span
+                      data-i18n="booking.selectedSuite"
+                      className="text-[11px] uppercase tracking-[0.16em] text-muted"
+                    >
+                      {dictionary.booking.selectedSuite}
                     </span>
                     <LuxurySelect
-                      ariaLabel="Select suite"
+                      ariaLabel={dictionary.booking.selectSuiteAria}
+                      dataI18nAria="booking.selectSuiteAria"
                       value={formData.suiteId}
-                      options={SUITE_OPTIONS}
+                      options={suiteOptions}
                       onChange={(nextSuiteId) => {
                         setFormData((prev) => ({ ...prev, suiteId: nextSuiteId }));
                         setErrors((prev) => ({ ...prev, guests: undefined }));
@@ -412,14 +469,20 @@ export function BookingModal({
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <span className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-muted">
+                    <span className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-muted">
                       <Users className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
-                      Guests (Max {selectedSuite.maxGuests})
+                      <span>
+                        <span data-i18n="booking.guestsLabelPrefix">
+                          {dictionary.booking.guestsLabelPrefix}
+                        </span>{' '}
+                        ({dictionary.booking.maxShort} {selectedSuite.maxGuests})
+                      </span>
                     </span>
                     <LuxurySelect
-                      ariaLabel="Guests in booking"
+                      ariaLabel={dictionary.booking.guestsAria}
+                      dataI18nAria="booking.guestsAria"
                       value={String(formData.guests)}
-                      options={GUEST_OPTIONS}
+                      options={guestOptions}
                       onChange={(nextGuests) => {
                         setFormData((prev) => ({
                           ...prev,
@@ -430,7 +493,7 @@ export function BookingModal({
                       buttonClassName="h-11"
                     />
                     {errors.guests && (
-                      <span className="text-xs text-amber-400">{errors.guests}</span>
+                      <span className="text-xs text-status-error">{errors.guests}</span>
                     )}
                   </div>
                 </div>
@@ -438,11 +501,14 @@ export function BookingModal({
 
               {/* Add-ons */}
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-[0.24em] text-champagne">
-                  2. Curated Sanctuary Enhancements
+                <h3
+                  data-i18n="booking.step2"
+                  className="text-xs font-semibold uppercase tracking-[0.22em] text-champagne"
+                >
+                  {dictionary.booking.step2}
                 </h3>
                 <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {ADDONS.map((addon) => {
+                  {addons.map((addon) => {
                     const isSelected = formData.selectedAddonIds.includes(addon.id);
                     return (
                       <button
@@ -458,33 +524,50 @@ export function BookingModal({
                       >
                         <div>
                           <div className="flex items-start justify-between gap-2">
-                            <span className="text-[10px] uppercase tracking-[0.2em] text-gold">
+                            <span
+                              data-i18n={`booking.addons.${addon.id}.category`}
+                              className="text-[10px] uppercase tracking-[0.18em] text-gold"
+                            >
                               {addon.category}
                             </span>
                             <span
-                              className={`flex h-5 w-5 items-center justify-center rounded-full border ${
+                              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                                 isSelected
-                                  ? 'border-champagne bg-champagne text-obsidian'
+                                  ? 'border-champagne bg-champagne text-[var(--btn-gold-text)]'
                                   : 'border-gold/35 text-transparent'
                               }`}
                             >
                               <Check className="h-3 w-3" aria-hidden="true" />
                             </span>
                           </div>
-                          <p className="mt-1.5 font-serif text-base text-ivory">
+                          <p
+                            data-i18n={`booking.addons.${addon.id}.name`}
+                            className="mt-1.5 font-serif text-base text-ivory"
+                          >
                             {addon.name}
                           </p>
-                          <p className="mt-1 text-xs font-light leading-relaxed text-muted">
+                          <p
+                            data-i18n={`booking.addons.${addon.id}.description`}
+                            className="mt-1 text-xs font-light leading-relaxed text-muted"
+                          >
                             {addon.description}
                           </p>
                         </div>
 
-                        <div className="mt-3 flex items-baseline justify-between border-t border-gold/10 pt-2.5">
-                          <span className="text-[11px] text-muted">{addon.detail}</span>
+                        <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-gold/10 pt-2.5">
+                          <span
+                            data-i18n={`booking.addons.${addon.id}.detail`}
+                            className="text-[11px] text-muted"
+                          >
+                            {addon.detail}
+                          </span>
                           <span className="ml-2 shrink-0 font-serif text-sm font-medium text-champagne">
                             +{formatCurrency(addon.price)}{' '}
                             <span className="font-sans text-[10px] text-muted">
-                              {formatPricingUnit(addon.pricingUnit)}
+                              {formatPricingUnit(
+                                addon.pricingUnit,
+                                dictionary.booking.pricingUnits
+                              )}
                             </span>
                           </span>
                         </div>
@@ -496,75 +579,94 @@ export function BookingModal({
 
               {/* Guest Details */}
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-[0.24em] text-champagne">
-                  3. Guest Registration
+                <h3
+                  data-i18n="booking.step3"
+                  className="text-xs font-semibold uppercase tracking-[0.22em] text-champagne"
+                >
+                  {dictionary.booking.step3}
                 </h3>
                 <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <label className="flex flex-col gap-1.5">
-                    <span className="text-[11px] uppercase tracking-[0.18em] text-muted">
-                      Full Name *
+                    <span
+                      data-i18n="booking.fullNameLabel"
+                      className="text-[11px] uppercase tracking-[0.16em] text-muted"
+                    >
+                      {dictionary.booking.fullNameLabel}
                     </span>
                     <input
                       type="text"
-                      placeholder="Elena Rostova"
+                      placeholder={dictionary.booking.fullNamePlaceholder}
+                      data-i18n-placeholder="booking.fullNamePlaceholder"
                       value={formData.guestName}
                       onChange={(e) => {
                         setFormData((prev) => ({ ...prev, guestName: e.target.value }));
                         setErrors((prev) => ({ ...prev, guestName: undefined }));
                       }}
-                      className="h-11 rounded-xl border border-gold/25 bg-obsidian px-3.5 text-sm text-ivory placeholder:text-muted/50 focus:border-champagne focus:outline-none"
+                      className="h-11 rounded-xl border border-gold/25 bg-obsidian px-3.5 text-sm text-ivory placeholder:text-muted/60 focus:border-champagne focus:outline-none"
                     />
                     {errors.guestName && (
-                      <span className="text-xs text-amber-400">{errors.guestName}</span>
+                      <span className="text-xs text-status-error">{errors.guestName}</span>
                     )}
                   </label>
 
                   <label className="flex flex-col gap-1.5">
-                    <span className="text-[11px] uppercase tracking-[0.18em] text-muted">
-                      Email Address *
+                    <span
+                      data-i18n="booking.emailLabel"
+                      className="text-[11px] uppercase tracking-[0.16em] text-muted"
+                    >
+                      {dictionary.booking.emailLabel}
                     </span>
                     <input
                       type="email"
-                      placeholder="elena@private-office.ch"
+                      placeholder={dictionary.booking.emailPlaceholder}
+                      data-i18n-placeholder="booking.emailPlaceholder"
                       value={formData.guestEmail}
                       onChange={(e) => {
                         setFormData((prev) => ({ ...prev, guestEmail: e.target.value }));
                         setErrors((prev) => ({ ...prev, guestEmail: undefined }));
                       }}
-                      className="h-11 rounded-xl border border-gold/25 bg-obsidian px-3.5 text-sm text-ivory placeholder:text-muted/50 focus:border-champagne focus:outline-none"
+                      className="h-11 rounded-xl border border-gold/25 bg-obsidian px-3.5 text-sm text-ivory placeholder:text-muted/60 focus:border-champagne focus:outline-none"
                     />
                     {errors.guestEmail && (
-                      <span className="text-xs text-amber-400">{errors.guestEmail}</span>
+                      <span className="text-xs text-status-error">{errors.guestEmail}</span>
                     )}
                   </label>
 
                   <label className="flex flex-col gap-1.5">
-                    <span className="text-[11px] uppercase tracking-[0.18em] text-muted">
-                      Private Phone *
+                    <span
+                      data-i18n="booking.phoneLabel"
+                      className="text-[11px] uppercase tracking-[0.16em] text-muted"
+                    >
+                      {dictionary.booking.phoneLabel}
                     </span>
                     <input
                       type="tel"
-                      placeholder="+41 44 500 12 34"
+                      placeholder={dictionary.booking.phonePlaceholder}
+                      data-i18n-placeholder="booking.phonePlaceholder"
                       value={formData.guestPhone}
                       onChange={(e) => {
                         setFormData((prev) => ({ ...prev, guestPhone: e.target.value }));
                         setErrors((prev) => ({ ...prev, guestPhone: undefined }));
                       }}
-                      className="h-11 rounded-xl border border-gold/25 bg-obsidian px-3.5 text-sm text-ivory placeholder:text-muted/50 focus:border-champagne focus:outline-none"
+                      className="h-11 rounded-xl border border-gold/25 bg-obsidian px-3.5 text-sm text-ivory placeholder:text-muted/60 focus:border-champagne focus:outline-none"
                     />
                     {errors.guestPhone && (
-                      <span className="text-xs text-amber-400">{errors.guestPhone}</span>
+                      <span className="text-xs text-status-error">{errors.guestPhone}</span>
                     )}
                   </label>
 
                   <div className="flex flex-col gap-1.5">
-                    <span className="text-[11px] uppercase tracking-[0.18em] text-muted">
-                      Arrival Window
+                    <span
+                      data-i18n="booking.arrivalLabel"
+                      className="text-[11px] uppercase tracking-[0.16em] text-muted"
+                    >
+                      {dictionary.booking.arrivalLabel}
                     </span>
                     <LuxurySelect
-                      ariaLabel="Arrival Window"
+                      ariaLabel={dictionary.booking.arrivalAria}
+                      dataI18nAria="booking.arrivalAria"
                       value={formData.arrivalTime}
-                      options={ARRIVAL_OPTIONS}
+                      options={arrivalOptions}
                       onChange={(nextArrival) =>
                         setFormData((prev) => ({ ...prev, arrivalTime: nextArrival }))
                       }
@@ -574,12 +676,16 @@ export function BookingModal({
                 </div>
 
                 <label className="mt-4 flex flex-col gap-1.5">
-                  <span className="text-[11px] uppercase tracking-[0.18em] text-muted">
-                    Bespoke Requests &amp; Dietary Notes
+                  <span
+                    data-i18n="booking.specialRequestsLabel"
+                    className="text-[11px] uppercase tracking-[0.16em] text-muted"
+                  >
+                    {dictionary.booking.specialRequestsLabel}
                   </span>
                   <textarea
                     rows={3}
-                    placeholder="Pillow firmness, private thermal time slot, chilled Krug on arrival..."
+                    placeholder={dictionary.booking.specialRequestsPlaceholder}
+                    data-i18n-placeholder="booking.specialRequestsPlaceholder"
                     value={formData.specialRequests}
                     onChange={(e) =>
                       setFormData((prev) => ({
@@ -587,7 +693,7 @@ export function BookingModal({
                         specialRequests: e.target.value,
                       }))
                     }
-                    className="rounded-xl border border-gold/25 bg-obsidian p-3.5 text-sm text-ivory placeholder:text-muted/50 focus:border-champagne focus:outline-none"
+                    className="rounded-xl border border-gold/25 bg-obsidian p-3.5 text-sm text-ivory placeholder:text-muted/60 focus:border-champagne focus:outline-none"
                   />
                 </label>
               </div>
@@ -606,17 +712,17 @@ export function BookingModal({
                 </div>
 
                 <div className="mt-5">
-                  <p className="text-[10px] uppercase tracking-[0.24em] text-gold">
+                  <p className="text-[10px] uppercase tracking-[0.22em] text-gold">
                     {selectedSuite.floor} · {selectedSuite.view}
                   </p>
                   <h4 className="mt-1 font-serif text-xl font-medium text-ivory">
                     {selectedSuite.name}
                   </h4>
                   <p className="mt-1 text-xs text-muted">
-                    {formatReadableDate(formData.checkIn)} —{' '}
-                    {formatReadableDate(formData.checkOut)} · {totals.nights}{' '}
-                    {totals.nights === 1 ? 'Night' : 'Nights'} · {formData.guests}{' '}
-                    {formData.guests === 1 ? 'Guest' : 'Guests'}
+                    {formatReadableDate(formData.checkIn, locale)} —{' '}
+                    {formatReadableDate(formData.checkOut, locale)} ·{' '}
+                    {dictionary.grammar.formatNights(totals.nights)} ·{' '}
+                    {dictionary.grammar.formatGuests(formData.guests)}
                   </p>
                 </div>
 
@@ -626,8 +732,8 @@ export function BookingModal({
                 <div className="space-y-3 text-sm">
                   <div className="flex items-center justify-between text-ivory/90">
                     <span>
-                      {formatCurrency(selectedSuite.pricePerNight)} × {totals.nights}{' '}
-                      {totals.nights === 1 ? 'night' : 'nights'}
+                      {formatCurrency(selectedSuite.pricePerNight)} ×{' '}
+                      {dictionary.grammar.formatNights(totals.nights)}
                     </span>
                     <span>{formatCurrency(totals.suiteSubtotal)}</span>
                   </div>
@@ -635,10 +741,10 @@ export function BookingModal({
                   {selectedAddons.map((addon) => (
                     <div
                       key={addon.id}
-                      className="flex items-center justify-between text-xs text-muted"
+                      className="flex items-center justify-between gap-2 text-xs text-muted"
                     >
                       <span>{addon.name}</span>
-                      <span className="text-ivory/85">
+                      <span className="shrink-0 text-ivory/85">
                         +{formatCurrency(
                           computeAddonLineTotal(addon, totals.nights, formData.guests)
                         )}
@@ -646,15 +752,20 @@ export function BookingModal({
                     </div>
                   ))}
 
-                  <div className="flex items-center justify-between text-xs text-muted">
-                    <span>Concierge Service &amp; City Taxes (12%)</span>
-                    <span>{formatCurrency(totals.serviceAndTax)}</span>
+                  <div className="flex items-center justify-between gap-2 text-xs text-muted">
+                    <span data-i18n="booking.conciergeTaxLabel">
+                      {dictionary.booking.conciergeTaxLabel}
+                    </span>
+                    <span className="shrink-0">{formatCurrency(totals.serviceAndTax)}</span>
                   </div>
 
                   <div className="border-t border-gold/20 pt-3">
                     <div className="flex items-baseline justify-between">
-                      <span className="text-xs uppercase tracking-[0.2em] text-champagne">
-                        Estimated Total
+                      <span
+                        data-i18n="booking.estimatedTotalLabel"
+                        className="text-xs uppercase tracking-[0.18em] text-champagne"
+                      >
+                        {dictionary.booking.estimatedTotalLabel}
                       </span>
                       <span className="font-serif text-2xl font-semibold metallic-gold-text">
                         {formatCurrency(totals.totalAmount)}
@@ -665,15 +776,19 @@ export function BookingModal({
 
                 <button
                   type="submit"
-                  className="metallic-gold-btn mt-6 flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-xs uppercase tracking-[0.2em]"
+                  className="metallic-gold-btn mt-6 flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-xs uppercase tracking-[0.18em]"
                 >
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
-                  <span>Confirm Reservation</span>
+                  <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span data-i18n="booking.confirmReservation">
+                    {dictionary.booking.confirmReservation}
+                  </span>
                 </button>
 
                 <p className="mt-4 flex items-center justify-center gap-2 text-center text-[11px] text-muted">
-                  <ShieldCheck className="h-4 w-4 text-gold" aria-hidden="true" />
-                  <span>No charge today · Flexible cancellation 48h prior</span>
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+                  <span data-i18n="booking.guaranteeNote">
+                    {dictionary.booking.guaranteeNote}
+                  </span>
                 </p>
               </div>
             </aside>

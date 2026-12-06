@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ArrowDownRight, Calendar, Users } from 'lucide-react';
-import { HERO_MEDIA } from '../data/hotelData';
+import { useLanguage } from '../hooks/useLanguage';
 import type { BookingInitialState } from '../types/hotel';
 import { addDaysToIsoDate, TODAY_ISO } from '../utils/booking';
 import { LuxuryImage } from './LuxuryImage';
@@ -13,17 +13,22 @@ interface HeroProps {
   readonly onQuickBook: (initialState: BookingInitialState) => void;
 }
 
-const GUEST_OPTIONS: readonly LuxurySelectOption[] = [1, 2, 3, 4, 5, 6].map(
-  (count) => ({
-    value: String(count),
-    label: `${count} ${count === 1 ? 'Guest' : 'Guests'}`,
-  })
-);
+const GUEST_COUNTS: readonly number[] = [1, 2, 3, 4, 5, 6];
 
 export function Hero({ defaultBooking, onQuickBook }: HeroProps) {
+  const { dictionary, heroImageUrl, heroFallbackGradient } = useLanguage();
   const [checkIn, setCheckIn] = useState<string>(defaultBooking.checkIn);
   const [checkOut, setCheckOut] = useState<string>(defaultBooking.checkOut);
   const [guests, setGuests] = useState<number>(defaultBooking.guests);
+
+  const guestOptions = useMemo<readonly LuxurySelectOption[]>(
+    () =>
+      GUEST_COUNTS.map((count) => ({
+        value: String(count),
+        label: dictionary.grammar.formatGuests(count),
+      })),
+    [dictionary]
+  );
 
   const handleCheckInChange = (nextCheckIn: string): void => {
     setCheckIn(nextCheckIn);
@@ -53,12 +58,12 @@ export function Hero({ defaultBooking, onQuickBook }: HeroProps) {
       {/* Background Architectural Media */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <LuxuryImage
-          src={HERO_MEDIA.imageUrl}
-          alt={HERO_MEDIA.imageAlt}
-          fallbackGradient={HERO_MEDIA.fallbackGradient}
+          src={heroImageUrl}
+          alt={dictionary.hero.imageAlt}
+          fallbackGradient={heroFallbackGradient}
           loading="eager"
           className="h-full w-full"
-          imgClassName="hero-bg-zoom opacity-70"
+          imgClassName="hero-bg-zoom opacity-75"
         />
         <div className="hero-scrim absolute inset-0" />
       </div>
@@ -66,43 +71,55 @@ export function Hero({ defaultBooking, onQuickBook }: HeroProps) {
       {/* Foreground Content */}
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="max-w-3xl">
-          <div className="mb-6 inline-flex items-center gap-3 rounded-full border border-gold/30 bg-obsidian/70 px-4 py-1.5 backdrop-blur-md">
-            <span className="h-1.5 w-1.5 rounded-full bg-gold ambient-glow" />
-            <span className="text-[11px] font-medium uppercase tracking-[0.28em] text-champagne">
-              Five-Star Obsidian Sanctuary · Zurich
+          <div className="mb-6 inline-flex items-center gap-3 rounded-full border border-[#D4AF37]/40 bg-[#0A0A0C]/75 px-4 py-1.5 backdrop-blur-md">
+            <span className="ambient-glow h-1.5 w-1.5 shrink-0 rounded-full bg-[#D4AF37]" />
+            <span
+              data-i18n="hero.badge"
+              className="text-[11px] font-medium uppercase tracking-[0.26em] text-[#E5C158]"
+            >
+              {dictionary.hero.badge}
             </span>
           </div>
 
-          <h1 className="font-serif text-4xl font-medium leading-[1.08] tracking-tight text-ivory sm:text-6xl lg:text-7xl">
-            Where Quiet Power{' '}
-            <span className="block italic metallic-gold-text">
-              Becomes Art.
+          <h1 className="font-serif text-4xl font-medium leading-[1.08] tracking-tight text-photo-ink drop-shadow-[0_2px_20px_rgba(0,0,0,0.45)] sm:text-6xl lg:text-7xl">
+            <span data-i18n="hero.headlinePrimary">
+              {dictionary.hero.headlinePrimary}
+            </span>{' '}
+            <span
+              data-i18n="hero.headlineAccent"
+              className="block italic text-[#E5C158]"
+            >
+              {dictionary.hero.headlineAccent}
             </span>
           </h1>
 
-          <p className="mt-6 max-w-xl text-base font-light leading-relaxed text-ivory/80 sm:text-lg">
-            Forty-four floors of smoked limestone, subterranean geothermal mineral
-            springs, and sovereign residential suites reserved for guests who
-            prize absolute discretion.
+          <p
+            data-i18n="hero.subtitle"
+            className="mt-6 max-w-xl text-base font-light leading-relaxed text-photo-muted drop-shadow-[0_1px_12px_rgba(0,0,0,0.45)] sm:text-lg"
+          >
+            {dictionary.hero.subtitle}
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-6 text-xs uppercase tracking-[0.22em] text-muted">
+          <div className="mt-7 flex flex-wrap items-center gap-6 text-xs uppercase tracking-[0.2em] text-photo-ink/90 drop-shadow-[0_1px_10px_rgba(0,0,0,0.65)]">
             <a
               href="#about"
-              className="group inline-flex items-center gap-2 text-champagne transition-colors hover:text-ivory"
+              className="group inline-flex items-center gap-2 font-medium text-[#F0D57D] transition-colors hover:text-photo-ink"
             >
-              <span>Discover The Philosophy</span>
+              <span data-i18n="hero.discoverPhilosophy">
+                {dictionary.hero.discoverPhilosophy}
+              </span>
               <ArrowDownRight
                 className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
                 aria-hidden="true"
               />
             </a>
-            <span className="hidden h-3 w-px bg-gold/30 sm:inline-block" />
+            <span className="hidden h-3 w-px bg-[#D4AF37]/50 sm:inline-block" />
             <a
               href="#suites"
-              className="transition-colors hover:text-champagne"
+              data-i18n="hero.exploreSuites"
+              className="font-medium text-photo-ink/90 transition-colors hover:text-[#F0D57D]"
             >
-              Explore Suites
+              {dictionary.hero.exploreSuites}
             </a>
           </div>
         </div>
@@ -110,19 +127,21 @@ export function Hero({ defaultBooking, onQuickBook }: HeroProps) {
         {/* Quick-Check Availability Bar */}
         <form
           onSubmit={handleSubmit}
-          aria-label="Quick availability search"
+          aria-label={dictionary.hero.quickCheckAria}
+          data-i18n-aria="hero.quickCheckAria"
           className="glass-panel mt-10 rounded-2xl p-4 shadow-obsidian sm:mt-14 sm:p-5 lg:p-6"
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end lg:gap-5">
             {/* Check-in */}
             <label className="flex flex-col gap-2">
-              <span className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-champagne">
-                <Calendar className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
-                Check-in
+              <span className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.2em] text-champagne">
+                <Calendar className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
+                <span data-i18n="hero.checkIn">{dictionary.hero.checkIn}</span>
               </span>
               <input
                 type="date"
-                aria-label="Check-in date"
+                aria-label={dictionary.hero.checkInAria}
+                data-i18n-aria="hero.checkInAria"
                 min={TODAY_ISO}
                 value={checkIn}
                 onChange={(e) => handleCheckInChange(e.target.value)}
@@ -133,13 +152,14 @@ export function Hero({ defaultBooking, onQuickBook }: HeroProps) {
 
             {/* Check-out */}
             <label className="flex flex-col gap-2">
-              <span className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-champagne">
-                <Calendar className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
-                Check-out
+              <span className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.2em] text-champagne">
+                <Calendar className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
+                <span data-i18n="hero.checkOut">{dictionary.hero.checkOut}</span>
               </span>
               <input
                 type="date"
-                aria-label="Check-out date"
+                aria-label={dictionary.hero.checkOutAria}
+                data-i18n-aria="hero.checkOutAria"
                 min={addDaysToIsoDate(checkIn, 1)}
                 value={checkOut}
                 onChange={(e) => setCheckOut(e.target.value)}
@@ -150,14 +170,15 @@ export function Hero({ defaultBooking, onQuickBook }: HeroProps) {
 
             {/* Guests */}
             <div className="flex flex-col gap-2">
-              <span className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-champagne">
-                <Users className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
-                Guests
+              <span className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.2em] text-champagne">
+                <Users className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
+                <span data-i18n="hero.guests">{dictionary.hero.guests}</span>
               </span>
               <LuxurySelect
-                ariaLabel="Number of guests"
+                ariaLabel={dictionary.hero.guestsAria}
+                dataI18nAria="hero.guestsAria"
                 value={String(guests)}
-                options={GUEST_OPTIONS}
+                options={guestOptions}
                 onChange={(nextValue) => setGuests(Number(nextValue))}
                 buttonClassName="h-12"
               />
@@ -166,9 +187,10 @@ export function Hero({ defaultBooking, onQuickBook }: HeroProps) {
             {/* Submit */}
             <button
               type="submit"
-              className="metallic-gold-btn h-12 w-full rounded-xl px-6 text-xs uppercase tracking-[0.2em]"
+              data-i18n="hero.checkAvailability"
+              className="metallic-gold-btn h-12 w-full rounded-xl px-5 text-xs uppercase tracking-[0.18em]"
             >
-              Check Availability
+              {dictionary.hero.checkAvailability}
             </button>
           </div>
         </form>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, BedDouble, Check, Eye, Maximize2, Users } from 'lucide-react';
-import { SUITES } from '../data/hotelData';
+import { useLanguage } from '../hooks/useLanguage';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import type { Suite, SuiteCategory } from '../types/hotel';
 import { formatCurrency } from '../utils/booking';
@@ -10,28 +10,24 @@ interface SuitesProps {
   readonly onSelectSuite: (suiteId: string) => void;
 }
 
-interface FilterOption {
-  readonly id: SuiteCategory;
-  readonly label: string;
-}
-
-const SUITE_FILTERS: readonly FilterOption[] = [
-  { id: 'all', label: 'All Residences' },
-  { id: 'skyline', label: 'Skyline Views' },
-  { id: 'thermal', label: 'Thermal Access' },
-  { id: 'penthouse', label: 'Penthouse' },
+const FILTER_ORDER: readonly SuiteCategory[] = [
+  'all',
+  'skyline',
+  'thermal',
+  'penthouse',
 ];
 
 export function Suites({ onSelectSuite }: SuitesProps) {
+  const { dictionary, suites } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<SuiteCategory>('all');
   const sectionReveal = useScrollReveal<HTMLDivElement>();
 
   const filteredSuites = useMemo<readonly Suite[]>(() => {
     if (selectedCategory === 'all') {
-      return SUITES;
+      return suites;
     }
-    return SUITES.filter((suite) => suite.category === selectedCategory);
-  }, [selectedCategory]);
+    return suites.filter((suite) => suite.category === selectedCategory);
+  }, [selectedCategory, suites]);
 
   return (
     <section
@@ -47,35 +43,47 @@ export function Suites({ onSelectSuite }: SuitesProps) {
         {/* Header + Filter Controls */}
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gold">
-              Private Residences &amp; Suites
+            <p
+              data-i18n="suites.eyebrow"
+              className="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold"
+            >
+              {dictionary.suites.eyebrow}
             </p>
             <h2 className="mt-4 font-serif text-3xl font-medium text-ivory sm:text-5xl">
-              Sculpted For{' '}
-              <span className="italic metallic-gold-text">Quiet Dominion</span>
+              <span data-i18n="suites.titlePrimary">
+                {dictionary.suites.titlePrimary}
+              </span>{' '}
+              <span
+                data-i18n="suites.titleAccent"
+                className="italic metallic-gold-text"
+              >
+                {dictionary.suites.titleAccent}
+              </span>
             </h2>
           </div>
 
           <div
             role="group"
-            aria-label="Filter suites by residence style"
+            aria-label={dictionary.suites.filterGroupAria}
+            data-i18n-aria="suites.filterGroupAria"
             className="flex flex-wrap gap-2"
           >
-            {SUITE_FILTERS.map((filter) => {
-              const isActive = selectedCategory === filter.id;
+            {FILTER_ORDER.map((category) => {
+              const isActive = selectedCategory === category;
               return (
                 <button
-                  key={filter.id}
+                  key={category}
                   type="button"
                   aria-pressed={isActive}
-                  onClick={() => setSelectedCategory(filter.id)}
-                  className={`rounded-full border px-4 py-2 text-xs font-medium uppercase tracking-[0.18em] transition-all duration-300 ${
+                  data-i18n={`suites.filters.${category}`}
+                  onClick={() => setSelectedCategory(category)}
+                  className={`rounded-full border px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] transition-all duration-300 ${
                     isActive
                       ? 'border-champagne bg-gold/15 text-champagne shadow-gold'
                       : 'border-gold/20 bg-charcoal/70 text-muted hover:border-gold/45 hover:text-ivory'
                   }`}
                 >
-                  {filter.label}
+                  {dictionary.suites.filters[category]}
                 </button>
               );
             })}
@@ -98,10 +106,13 @@ export function Suites({ onSelectSuite }: SuitesProps) {
                   className="h-full w-full"
                   imgClassName="transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-charcoal via-obsidian/20 to-transparent" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-charcoal via-transparent to-transparent" />
 
                 <div className="absolute left-5 top-5 flex items-center gap-2">
-                  <span className="glass-panel rounded-full px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.22em] text-ivory">
+                  <span
+                    data-i18n={`suites.items.${suite.id}.floor`}
+                    className="glass-panel rounded-full px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.2em] text-ivory"
+                  >
                     {suite.floor}
                   </span>
                 </div>
@@ -110,8 +121,11 @@ export function Suites({ onSelectSuite }: SuitesProps) {
                   <p className="font-serif text-xl font-semibold metallic-gold-text">
                     {formatCurrency(suite.pricePerNight)}
                   </p>
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-muted">
-                    per night
+                  <p
+                    data-i18n="suites.perNight"
+                    className="text-[10px] uppercase tracking-[0.18em] text-muted"
+                  >
+                    {dictionary.suites.perNight}
                   </p>
                 </div>
               </div>
@@ -119,10 +133,16 @@ export function Suites({ onSelectSuite }: SuitesProps) {
               {/* Card Body */}
               <div className="flex flex-1 flex-col justify-between p-7 sm:p-8">
                 <div>
-                  <h3 className="font-serif text-2xl font-medium text-ivory sm:text-3xl">
+                  <h3
+                    data-i18n={`suites.items.${suite.id}.name`}
+                    className="font-serif text-2xl font-medium text-ivory sm:text-3xl"
+                  >
                     {suite.name}
                   </h3>
-                  <p className="mt-2 text-sm font-light leading-relaxed text-muted">
+                  <p
+                    data-i18n={`suites.items.${suite.id}.tagline`}
+                    className="mt-2 text-sm font-light leading-relaxed text-muted"
+                  >
                     {suite.tagline}
                   </p>
 
@@ -131,20 +151,30 @@ export function Suites({ onSelectSuite }: SuitesProps) {
                     <div className="flex items-center gap-2 text-xs text-ivory/90">
                       <Maximize2 className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
                       <span>
-                        {suite.sizeSqm} m² ({suite.sizeSqft} ft²)
+                        {suite.sizeSqm} {dictionary.suites.sqmUnit} ({suite.sizeSqft}{' '}
+                        {dictionary.suites.sqftUnit})
                       </span>
                     </div>
                     <div className="flex items-center gap-2 text-xs text-ivory/90">
                       <Users className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
-                      <span>Up to {suite.maxGuests} Guests</span>
+                      <span>
+                        {dictionary.suites.upToGuestsPrefix}{' '}
+                        {dictionary.grammar.formatGuests(suite.maxGuests)}
+                      </span>
                     </div>
                     <div className="flex items-center gap-2 text-xs text-ivory/90">
                       <BedDouble className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
-                      <span>{suite.bedType}</span>
+                      <span data-i18n={`suites.items.${suite.id}.bedType`}>
+                        {suite.bedType}
+                      </span>
                     </div>
                     <div className="flex items-center gap-2 text-xs text-ivory/90">
                       <Eye className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
-                      <span className="truncate" title={suite.view}>
+                      <span
+                        data-i18n={`suites.items.${suite.id}.view`}
+                        className="truncate"
+                        title={suite.view}
+                      >
                         {suite.view}
                       </span>
                     </div>
@@ -152,7 +182,7 @@ export function Suites({ onSelectSuite }: SuitesProps) {
 
                   {/* Highlights */}
                   <ul className="mt-5 space-y-2">
-                    {suite.highlights.map((highlight) => (
+                    {suite.highlights.map((highlight, idx) => (
                       <li
                         key={highlight}
                         className="flex items-start gap-2.5 text-sm font-light text-ivory/85"
@@ -161,16 +191,19 @@ export function Suites({ onSelectSuite }: SuitesProps) {
                           className="mt-0.5 h-4 w-4 shrink-0 text-gold"
                           aria-hidden="true"
                         />
-                        <span>{highlight}</span>
+                        <span data-i18n={`suites.items.${suite.id}.highlights.${idx}`}>
+                          {highlight}
+                        </span>
                       </li>
                     ))}
                   </ul>
 
                   {/* Privilege Tags */}
                   <div className="mt-5 flex flex-wrap gap-2">
-                    {suite.amenities.map((privilege) => (
+                    {suite.amenities.map((privilege, idx) => (
                       <span
                         key={privilege}
+                        data-i18n={`suites.items.${suite.id}.amenities.${idx}`}
                         className="rounded-full border border-gold/20 bg-obsidian/70 px-3 py-1 text-[11px] text-muted"
                       >
                         {privilege}
@@ -180,18 +213,23 @@ export function Suites({ onSelectSuite }: SuitesProps) {
                 </div>
 
                 {/* Action Footer */}
-                <div className="mt-8 flex items-center justify-between border-t border-gold/15 pt-6">
-                  <span className="text-[11px] uppercase tracking-[0.22em] text-muted">
-                    Complimentary Breakfast &amp; Thermal Access
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-gold/15 pt-6">
+                  <span
+                    data-i18n="suites.complimentaryNote"
+                    className="text-[11px] uppercase tracking-[0.18em] text-muted"
+                  >
+                    {dictionary.suites.complimentaryNote}
                   </span>
                   <button
                     type="button"
                     onClick={() => onSelectSuite(suite.id)}
-                    className="group/btn inline-flex items-center gap-2 rounded-full border border-gold/55 bg-obsidian px-5 py-2.5 text-xs font-medium uppercase tracking-[0.18em] text-champagne transition-all duration-300 hover:border-champagne hover:bg-gold hover:text-obsidian"
+                    className="group/btn inline-flex items-center gap-2 rounded-full border border-gold/55 bg-obsidian px-5 py-2.5 text-xs font-medium uppercase tracking-[0.16em] text-champagne transition-all duration-300 hover:border-champagne hover:bg-gold hover:text-[var(--btn-gold-text)]"
                   >
-                    <span>Reserve Suite</span>
+                    <span data-i18n="suites.reserveSuite">
+                      {dictionary.suites.reserveSuite}
+                    </span>
                     <ArrowRight
-                      className="h-3.5 w-3.5 transition-transform duration-300 group-hover/btn:translate-x-0.5"
+                      className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover/btn:translate-x-0.5"
                       aria-hidden="true"
                     />
                   </button>

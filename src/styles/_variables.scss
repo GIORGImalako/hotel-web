@@ -1,40 +1,32 @@
-// HOTEL + Color System & Design Tokens
-$obsidian: #0A0A0C;
-$charcoal: #141418;
-$charcoal-elevated: #1B1B21;
-$gold: #D4AF37;
-$champagne: #E5C158;
-$gold-deep: #9A7B2C;
-$ivory: #F5F5F0;
-$muted: #9E9EA8;
-$border-gold: rgba(212, 175, 55, 0.25);
-$border-gold-subtle: rgba(212, 175, 55, 0.12);
-$border-gold-strong: rgba(229, 193, 88, 0.55);
+// HOTEL + Theme Variables & Design Tokens
+$font-serif: 'Playfair Display', 'Noto Serif Georgian', Georgia, serif;
+$font-sans: 'Plus Jakarta Sans', 'Noto Sans Georgian', 'Manrope', system-ui, -apple-system, sans-serif;
 
-// Typography Stacks
-$font-serif: 'Playfair Display', Georgia, serif;
-$font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-
-// Easing Curves
+// Easing & Transitions
 $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+$theme-transition:
+  background-color 0.3s ease,
+  color 0.3s ease,
+  border-color 0.3s ease,
+  box-shadow 0.3s ease;
 
 // Mixins
-@mixin glass-panel($bg-alpha: 0.72, $blur: 18px, $border-alpha: 0.25) {
-  background: rgba(20, 20, 24, $bg-alpha);
-  backdrop-filter: blur($blur);
-  -webkit-backdrop-filter: blur($blur);
-  border: 1px solid rgba(212, 175, 55, $border-alpha);
+@mixin glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+}
+
+@mixin glass-panel-subtle {
+  background: var(--glass-bg-subtle);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border-subtle);
 }
 
 @mixin metallic-gold-text {
-  background: linear-gradient(
-    135deg,
-    #f6e3a1 0%,
-    $champagne 28%,
-    $gold 58%,
-    #b18a28 84%,
-    #f3dc93 100%
-  );
+  background: var(--metallic-text-gradient);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -42,31 +34,26 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @mixin metallic-gold-gradient {
-  background: linear-gradient(
-    135deg,
-    #b68e28 0%,
-    $gold 36%,
-    $champagne 68%,
-    #f0d57d 100%
-  );
+  background: var(--metallic-btn-gradient);
 }
 
 @mixin luxury-card-hover {
   transition:
     transform 0.55s $ease-luxury,
-    border-color 0.45s $ease-luxury,
-    box-shadow 0.55s $ease-luxury;
+    border-color 0.3s ease,
+    box-shadow 0.35s ease,
+    background 0.3s ease;
 
   &:hover {
     transform: translateY(-4px);
-    border-color: $border-gold-strong;
-    box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.85), 0 0 32px rgba(212, 175, 55, 0.14);
+    border-color: var(--border-gold-strong);
+    box-shadow: var(--card-shadow-hover);
   }
 }
 
 @mixin custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(212, 175, 55, 0.45) $obsidian;
+  scrollbar-color: rgba(var(--color-accent-gold), 0.45) rgb(var(--color-bg-primary));
 
   &::-webkit-scrollbar {
     width: 8px;
@@ -74,16 +61,16 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   &::-webkit-scrollbar-track {
-    background: $obsidian;
+    background: var(--scrollbar-track);
   }
 
   &::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, rgba(212, 175, 55, 0.45), rgba(154, 123, 44, 0.55));
+    background: var(--scrollbar-thumb);
     border-radius: 9999px;
-    border: 2px solid $obsidian;
+    border: 2px solid var(--scrollbar-track);
 
     &:hover {
-      background: $champagne;
+      background: rgb(var(--color-accent-champagne));
     }
   }
 }

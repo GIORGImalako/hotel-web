@@ -1,5 +1,5 @@
 import { Award, ShieldCheck, Sparkles } from 'lucide-react';
-import { PHILOSOPHY_METRICS } from '../data/hotelData';
+import { useLanguage } from '../hooks/useLanguage';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 
 const METRIC_ICONS = {
@@ -9,6 +9,7 @@ const METRIC_ICONS = {
 } as const;
 
 export function Philosophy() {
+  const { dictionary, philosophyMetrics } = useLanguage();
   const headerReveal = useScrollReveal<HTMLDivElement>();
   const cardsReveal = useScrollReveal<HTMLDivElement>();
 
@@ -26,24 +27,31 @@ export function Philosophy() {
           }`}
         >
           <div className="lg:col-span-7">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gold">
-              The Hotel + Philosophy
+            <p
+              data-i18n="philosophy.eyebrow"
+              className="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold"
+            >
+              {dictionary.philosophy.eyebrow}
             </p>
             <h2 className="mt-4 font-serif text-3xl font-medium leading-tight text-ivory sm:text-5xl">
-              Architectural Privacy,{' '}
-              <span className="italic metallic-gold-text">
-                Curated Thermal Stillness.
+              <span data-i18n="philosophy.titlePrimary">
+                {dictionary.philosophy.titlePrimary}
+              </span>{' '}
+              <span
+                data-i18n="philosophy.titleAccent"
+                className="italic metallic-gold-text"
+              >
+                {dictionary.philosophy.titleAccent}
               </span>
             </h2>
           </div>
 
           <div className="lg:col-span-5">
-            <p className="text-sm font-light leading-relaxed text-muted sm:text-base">
-              Conceived as a private monolith of brushed bronze, volcanic
-              basalt, and acoustic calm, HOTEL + eliminates the noise of
-              conventional luxury. Every arrival is choreographed through
-              private subterranean portals, unhurried time, and restorative
-              elemental rituals.
+            <p
+              data-i18n="philosophy.description"
+              className="text-sm font-light leading-relaxed text-muted sm:text-base"
+            >
+              {dictionary.philosophy.description}
             </p>
           </div>
         </div>
@@ -55,7 +63,7 @@ export function Philosophy() {
           ref={cardsReveal.ref}
           className="grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8"
         >
-          {PHILOSOPHY_METRICS.map((item, index) => {
+          {philosophyMetrics.map((item, index) => {
             const IconComponent =
               METRIC_ICONS[item.id as keyof typeof METRIC_ICONS] ?? Sparkles;
             const delayClass =
@@ -72,23 +80,35 @@ export function Philosophy() {
                   cardsReveal.isVisible ? 'reveal-visible' : ''
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-medium uppercase tracking-[0.25em] text-muted">
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    data-i18n={`philosophy.items.${item.id}.eyebrow`}
+                    className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted"
+                  >
                     {item.eyebrow}
                   </span>
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/30 bg-obsidian text-gold">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-obsidian text-gold">
                     <IconComponent className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </div>
 
                 <div className="mt-8">
-                  <p className="font-serif text-3xl font-semibold metallic-gold-text">
+                  <p
+                    data-i18n={`philosophy.items.${item.id}.metric`}
+                    className="font-serif text-3xl font-semibold metallic-gold-text"
+                  >
                     {item.metric}
                   </p>
-                  <h3 className="mt-2 font-serif text-xl font-medium text-ivory">
+                  <h3
+                    data-i18n={`philosophy.items.${item.id}.title`}
+                    className="mt-2 font-serif text-xl font-medium text-ivory"
+                  >
                     {item.title}
                   </h3>
-                  <p className="mt-4 text-sm font-light leading-relaxed text-muted">
+                  <p
+                    data-i18n={`philosophy.items.${item.id}.description`}
+                    className="mt-4 text-sm font-light leading-relaxed text-muted"
+                  >
                     {item.description}
                   </p>
                 </div>

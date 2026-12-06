@@ -8,6 +8,7 @@ export interface LuxurySelectOption {
 
 interface LuxurySelectProps {
   readonly ariaLabel: string;
+  readonly dataI18nAria?: string;
   readonly value: string;
   readonly options: readonly LuxurySelectOption[];
   readonly onChange: (value: string) => void;
@@ -16,6 +17,7 @@ interface LuxurySelectProps {
 
 export function LuxurySelect({
   ariaLabel,
+  dataI18nAria,
   value,
   options,
   onChange,
@@ -60,6 +62,7 @@ export function LuxurySelect({
       <button
         type="button"
         aria-label={ariaLabel}
+        data-i18n-aria={dataI18nAria}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((prev) => !prev)}
@@ -97,12 +100,15 @@ export function LuxurySelect({
                   className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
                     isSelected
                       ? 'bg-gold/15 text-champagne'
-                      : 'text-ivory/85 hover:bg-white/5 hover:text-ivory'
+                      : 'text-ivory/85 hover:bg-gold/10 hover:text-ivory'
                   }`}
                 >
                   <span className="truncate">{option.label}</span>
                   {isSelected && (
-                    <Check className="h-3.5 w-3.5 shrink-0 text-champagne" aria-hidden="true" />
+                    <Check
+                      className="h-3.5 w-3.5 shrink-0 text-champagne"
+                      aria-hidden="true"
+                    />
                   )}
                 </button>
               </li>

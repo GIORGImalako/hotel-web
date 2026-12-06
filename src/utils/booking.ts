@@ -1,4 +1,5 @@
 import type { Addon, Suite } from '../types/hotel';
+import type { SupportedLocale, TranslationDictionary } from '../types/i18n';
 
 export function formatIsoDate(date: Date): string {
   const year = date.getFullYear();
@@ -40,12 +41,40 @@ export function formatCurrency(amount: number): string {
   }).format(amount);
 }
 
-export function formatReadableDate(isoDate: string): string {
+const INTL_LOCALES: Readonly<Record<SupportedLocale, string>> = {
+  en: 'en-US',
+  ka: 'ka-GE',
+  ru: 'ru-RU',
+};
+
+const GEORGIAN_MONTHS_SHORT: readonly string[] = [
+  'იან',
+  'თებ',
+  'მარ',
+  'აპრ',
+  'მაი',
+  'ივნ',
+  'ივლ',
+  'აგვ',
+  'სექ',
+  'ოქტ',
+  'ნოე',
+  'დეკ',
+];
+
+export function formatReadableDate(
+  isoDate: string,
+  locale: SupportedLocale = 'en'
+): string {
   const parsed = new Date(`${isoDate}T00:00:00`);
   if (Number.isNaN(parsed.getTime())) {
     return isoDate;
   }
-  return new Intl.DateTimeFormat('en-US', {
+  if (locale === 'ka') {
+    const monthName = GEORGIAN_MONTHS_SHORT[parsed.getMonth()] ?? '';
+    return `${parsed.getDate()} ${monthName}, ${parsed.getFullYear()}`;
+  }
+  return new Intl.DateTimeFormat(INTL_LOCALES[locale], {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -99,13 +128,16 @@ export function calculateBookingTotals(
   };
 }
 
-export function formatPricingUnit(unit: Addon['pricingUnit']): string {
+export function formatPricingUnit(
+  unit: Addon['pricingUnit'],
+  labels?: TranslationDictionary['booking']['pricingUnits']
+): string {
   switch (unit) {
     case 'per-stay':
-      return 'per stay';
+      return labels?.perStay ?? 'per stay';
     case 'per-night':
-      return 'per night';
+      return labels?.perNight ?? 'per night';
     case 'per-guest':
-      return 'per guest';
+      return labels?.perGuest ?? 'per guest';
   }
 }
