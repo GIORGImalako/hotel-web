@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark scroll-smooth">
+<html lang="en" data-theme="dark" class="dark scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,15 +7,49 @@
       name="description"
       content="HOTEL + — An architectural sanctuary of obsidian stone, mineral thermal springs, skyline infinity waters, and private Michelin hospitality."
     />
+    <meta name="theme-color" content="#0A0A0C" />
     <title>HOTEL + | Ultra-Luxury Sanctuary &amp; Thermal Spa</title>
+    <script>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem('hotel-plus-theme');
+          var theme =
+            savedTheme === 'dark' || savedTheme === 'light'
+              ? savedTheme
+              : window.matchMedia &&
+                  window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark';
+          var root = document.documentElement;
+          root.setAttribute('data-theme', theme);
+          root.classList.toggle('dark', theme === 'dark');
+          root.classList.toggle('light', theme === 'light');
+          root.style.colorScheme = theme;
+          var themeColor = document.querySelector('meta[name="theme-color"]');
+          if (themeColor) {
+            themeColor.setAttribute(
+              'content',
+              theme === 'light' ? '#FAF8F5' : '#0A0A0C'
+            );
+          }
+
+          var savedLang = localStorage.getItem('hotel-plus-lang');
+          if (savedLang === 'en' || savedLang === 'ka' || savedLang === 'ru') {
+            root.setAttribute('lang', savedLang);
+          }
+        } catch (_err) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Noto+Sans+Georgian:wght@300;400;500;600;700&family=Noto+Serif+Georgian:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="/hotel-web/assets/index-CPRa2j7Z.js"></script>
-    <link rel="stylesheet" crossorigin href="/hotel-web/assets/index-BSuSQ_z3.css">
+    <script type="module" crossorigin src="/hotel-web/assets/index-COOBi4xc.js"></script>
+    <link rel="stylesheet" crossorigin href="/hotel-web/assets/index-aVxBy9MK.css">
   </head>
   <body class="bg-obsidian text-ivory font-sans antialiased selection:bg-gold selection:text-obsidian">
     <div id="root"></div>
