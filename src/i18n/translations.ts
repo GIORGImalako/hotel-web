@@ -28,9 +28,9 @@ function formatRussianPlural(
 export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionary>> = {
   en: {
     meta: {
-      title: 'HOTEL + | Ultra-Luxury Sanctuary & Thermal Spa',
+      title: 'HOTEL + | Luxury Hotel You Deserve',
       description:
-        'HOTEL + — An architectural sanctuary of obsidian stone, mineral thermal springs, skyline infinity waters, and private Michelin hospitality.',
+        'HOTEL + is a great luxury hotel for a dream vacation, with comfortable rooms, warm hospitality, and everything you need to relax and enjoy.',
     },
     nav: {
       sanctuaryTag: 'Zurich Sanctuary',
@@ -55,7 +55,7 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
       headlinePrimary: 'Where Quiet Power',
       headlineAccent: 'Becomes Art.',
       subtitle:
-        'Forty-four floors of smoked limestone, subterranean geothermal mineral springs, and sovereign residential suites reserved for guests who prize absolute discretion.',
+        'A beautiful place to relax, enjoy every moment, and make your dream vacation unforgettable. Welcome to comfort, warm service, and thoughtful luxury.',
       discoverPhilosophy: 'Discover The Philosophy',
       exploreSuites: 'Explore Suites',
       quickCheckAria: 'Quick availability search',
@@ -73,7 +73,7 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
       titlePrimary: 'Architectural Privacy,',
       titleAccent: 'Curated Thermal Stillness.',
       description:
-        'Conceived as a private monolith of brushed bronze, volcanic basalt, and acoustic calm, HOTEL + eliminates the noise of conventional luxury. Every arrival is choreographed through private subterranean portals, unhurried time, and restorative elemental rituals.',
+        'At HOTEL +, every detail is designed for a calm and comfortable stay. Enjoy thoughtful service, peaceful spaces, and a warm welcome from the moment you arrive.',
       items: {
         butler: {
           eyebrow: '01 · Discreet Mastery',
@@ -476,7 +476,7 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
     },
     footer: {
       brandDescription:
-        'Architectural Stillness. Sovereign Hospitality. A secluded five-star sanctuary of obsidian stone, geothermal thermal baths, and Michelin dining above Lake Zurich.',
+        'A welcoming five-star hotel in Zurich, with comfortable rooms, relaxing spa facilities, great dining, and warm service for an unforgettable stay.',
       requestPrivateResidence: 'Request Private Residence',
       conciergeHeading: '24/7 Concierge',
       sanctuaryHeading: 'Sanctuary',
