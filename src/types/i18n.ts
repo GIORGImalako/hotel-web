@@ -55,6 +55,7 @@ export interface TranslationDictionary {
     readonly amenities: string;
     readonly suites: string;
     readonly contact: string;
+    readonly myBooking: string;
     readonly bookNow: string;
     readonly bookYourSanctuary: string;
     readonly primaryNavAria: string;
@@ -62,6 +63,7 @@ export interface TranslationDictionary {
     readonly openMenuAria: string;
     readonly closeMenuAria: string;
     readonly languageSwitcherAria: string;
+    readonly currencySwitcherAria: string;
     readonly switchToLightAria: string;
     readonly switchToDarkAria: string;
   };
@@ -110,6 +112,10 @@ export interface TranslationDictionary {
     readonly titleAccent: string;
     readonly filterGroupAria: string;
     readonly filters: Readonly<Record<SuiteCategory, string>>;
+    readonly compareSuitesButton: string;
+    readonly floorPlanButton: string;
+    readonly capacityWarningBadge: string;
+    readonly eligibleForGuestsBadge: string;
     readonly perNight: string;
     readonly sqmUnit: string;
     readonly sqftUnit: string;
@@ -117,6 +123,46 @@ export interface TranslationDictionary {
     readonly complimentaryNote: string;
     readonly reserveSuite: string;
     readonly items: Readonly<Record<string, LocalizedSuiteCopy>>;
+  };
+  readonly compareModal: {
+    readonly eyebrow: string;
+    readonly title: string;
+    readonly subtitle: string;
+    readonly closeAria: string;
+    readonly featureColumn: string;
+    readonly nightlyRate: string;
+    readonly area: string;
+    readonly bedConfig: string;
+    readonly view: string;
+    readonly terraceAndThermal: string;
+    readonly maxGuests: string;
+    readonly selectSuite: string;
+    readonly included: string;
+    readonly hotSpringSuiteAccess: string;
+    readonly privateBalcony: string;
+    readonly privateTerrace: string;
+    readonly suitableForSearch: string;
+    readonly exceedsSearch: string;
+  };
+  readonly floorPlanModal: {
+    readonly eyebrow: string;
+    readonly closeAria: string;
+    readonly dimensionsTitle: string;
+    readonly ceilingLabel: string;
+    readonly amenitiesTitle: string;
+    readonly reserveButton: string;
+    readonly architecturalScaleNote: string;
+    readonly rooms: {
+      readonly masterBedroom: string;
+      readonly privateSalon: string;
+      readonly spaBath: string;
+      readonly thermalLoggia: string;
+      readonly balconyTerrace: string;
+      readonly foyerGallery: string;
+      readonly diningSalon: string;
+      readonly privateSauna: string;
+      readonly rooftopDeck: string;
+    };
   };
   readonly booking: {
     readonly conciergeEyebrow: string;
@@ -153,6 +199,7 @@ export interface TranslationDictionary {
     readonly conciergeTaxLabel: string;
     readonly estimatedTotalLabel: string;
     readonly confirmReservation: string;
+    readonly confirmingAvailability: string;
     readonly guaranteeNote: string;
     readonly errors: {
       readonly checkIn: string;
@@ -164,6 +211,8 @@ export interface TranslationDictionary {
     };
     readonly confirmation: {
       readonly referencePrefix: string;
+      readonly copyReferenceCode: string;
+      readonly copiedReferenceCode: string;
       readonly awaitArrivalPrefix: string;
       readonly dispatchedPrefix: string;
       readonly dispatchedSuffix: string;
@@ -177,6 +226,37 @@ export interface TranslationDictionary {
       readonly returnToHotel: string;
     };
     readonly addons: Readonly<Record<string, LocalizedAddonCopy>>;
+  };
+  readonly myBooking: {
+    readonly eyebrow: string;
+    readonly title: string;
+    readonly closeAria: string;
+    readonly searchPlaceholder: string;
+    readonly searchButton: string;
+    readonly activeBookingBadge: string;
+    readonly bookedOnLabel: string;
+    readonly guestLabel: string;
+    readonly emptyTitle: string;
+    readonly emptyDescription: string;
+    readonly notFoundMessage: string;
+    readonly cancelReservation: string;
+    readonly confirmCancelPrompt: string;
+    readonly confirmCancelButton: string;
+    readonly keepReservationButton: string;
+    readonly exploreSuitesButton: string;
+  };
+  readonly toasts: {
+    readonly dismissAria: string;
+    readonly availabilityFilteredTitle: string;
+    readonly availabilityFilteredBody: string;
+    readonly reservationConfirmedTitle: string;
+    readonly reservationConfirmedBody: string;
+    readonly referenceCopiedTitle: string;
+    readonly referenceCopiedBody: string;
+    readonly reservationCancelledTitle: string;
+    readonly reservationCancelledBody: string;
+    readonly dispatchSubscribedTitle: string;
+    readonly dispatchSubscribedBody: string;
   };
   readonly footer: {
     readonly brandDescription: string;

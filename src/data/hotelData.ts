@@ -39,7 +39,7 @@ export interface AmenitySpec {
 export const AMENITY_SPECS: readonly AmenitySpec[] = [
   {
     id: 'infinity-pool',
-    recommendedAddonId: 'private-cabana',
+    recommendedAddonId: 'champagne-tasting',
     imageUrl:
       'https://images.unsplash.com/photo-1776363497229-616cc7a541fe?auto=format&fit=crop&w=1600&q=80',
     fallbackGradient:
@@ -47,7 +47,7 @@ export const AMENITY_SPECS: readonly AmenitySpec[] = [
   },
   {
     id: 'hot-springs',
-    recommendedAddonId: 'obsidian-ritual',
+    recommendedAddonId: 'geothermal-session',
     imageUrl:
       'https://images.unsplash.com/photo-1644413638617-02369c89c156?auto=format&fit=crop&w=1600&q=80',
     fallbackGradient:
@@ -55,7 +55,7 @@ export const AMENITY_SPECS: readonly AmenitySpec[] = [
   },
   {
     id: 'fitness-sanctuary',
-    recommendedAddonId: 'private-cabana',
+    recommendedAddonId: 'personal-trainer',
     imageUrl:
       'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=1600&q=80',
     fallbackGradient:
@@ -69,6 +69,10 @@ export interface SuiteSpec {
   readonly sizeSqm: number;
   readonly sizeSqft: number;
   readonly maxGuests: number;
+  readonly ceilingHeightMeters: number;
+  readonly floorPlanDimensions: string;
+  readonly hasPrivateTerrace: boolean;
+  readonly hasHotSpringAccess: boolean;
   readonly pricePerNight: number;
   readonly imageUrl: string;
   readonly fallbackGradient: string;
@@ -81,6 +85,10 @@ export const SUITE_SPECS: readonly SuiteSpec[] = [
     sizeSqm: 78,
     sizeSqft: 840,
     maxGuests: 2,
+    ceilingHeightMeters: 3.4,
+    floorPlanDimensions: '14.2 m x 5.5 m',
+    hasPrivateTerrace: false,
+    hasHotSpringAccess: true,
     pricePerNight: 980,
     imageUrl:
       'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1400&q=80',
@@ -93,6 +101,10 @@ export const SUITE_SPECS: readonly SuiteSpec[] = [
     sizeSqm: 118,
     sizeSqft: 1270,
     maxGuests: 3,
+    ceilingHeightMeters: 3.8,
+    floorPlanDimensions: '16.8 m x 7.0 m',
+    hasPrivateTerrace: true,
+    hasHotSpringAccess: true,
     pricePerNight: 1650,
     imageUrl:
       'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1400&q=80',
@@ -105,6 +117,10 @@ export const SUITE_SPECS: readonly SuiteSpec[] = [
     sizeSqm: 165,
     sizeSqft: 1775,
     maxGuests: 4,
+    ceilingHeightMeters: 4.0,
+    floorPlanDimensions: '19.4 m x 8.5 m',
+    hasPrivateTerrace: true,
+    hasHotSpringAccess: true,
     pricePerNight: 2450,
     imageUrl:
       'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=1400&q=80',
@@ -117,6 +133,10 @@ export const SUITE_SPECS: readonly SuiteSpec[] = [
     sizeSqm: 310,
     sizeSqft: 3340,
     maxGuests: 6,
+    ceilingHeightMeters: 4.6,
+    floorPlanDimensions: '24.8 m x 12.5 m',
+    hasPrivateTerrace: true,
+    hasHotSpringAccess: true,
     pricePerNight: 4800,
     imageUrl:
       'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1400&q=80',
@@ -132,10 +152,10 @@ export interface AddonSpec {
 }
 
 export const ADDON_SPECS: readonly AddonSpec[] = [
-  { id: 'private-cabana', price: 380, pricingUnit: 'per-stay' },
-  { id: 'obsidian-ritual', price: 290, pricingUnit: 'per-guest' },
-  { id: 'michelin-tasting', price: 340, pricingUnit: 'per-guest' },
-  { id: 'maybach-transfer', price: 240, pricingUnit: 'per-stay' },
+  { id: 'geothermal-session', price: 120, pricingUnit: 'per-stay' },
+  { id: 'airport-transfer', price: 85, pricingUnit: 'per-stay' },
+  { id: 'champagne-tasting', price: 150, pricingUnit: 'per-stay' },
+  { id: 'personal-trainer', price: 90, pricingUnit: 'per-stay' },
 ];
 
 export const HOTEL_CONTACT_BASE = {

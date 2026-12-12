@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { ArrowRight, Check, Mail, MapPin, Phone } from 'lucide-react';
 import { useLanguage } from '../hooks/useLanguage';
+import { useToast } from '../hooks/useToast';
 import { CURRENT_YEAR } from '../utils/booking';
 
 interface FooterProps {
@@ -10,6 +11,7 @@ interface FooterProps {
 
 export function Footer({ onOpenBooking }: FooterProps) {
   const { dictionary, navLinks, contactPhone, contactEmail } = useLanguage();
+  const { showToast } = useToast();
   const [dispatchEmail, setDispatchEmail] = useState<string>('');
   const [hasDispatchError, setHasDispatchError] = useState<boolean>(false);
   const [isSubscribed, setIsSubscribed] = useState<boolean>(false);
@@ -26,6 +28,11 @@ export function Footer({ onOpenBooking }: FooterProps) {
     setHasDispatchError(false);
     setIsSubscribed(true);
     setDispatchEmail('');
+    showToast({
+      title: dictionary.toasts.dispatchSubscribedTitle,
+      message: dictionary.toasts.dispatchSubscribedBody,
+      type: 'success',
+    });
   };
 
   return (

@@ -103,10 +103,21 @@ export function LanguageProvider({ children }: { readonly children: ReactNode })
         sizeSqm: spec.sizeSqm,
         sizeSqft: spec.sizeSqft,
         maxGuests: spec.maxGuests,
+        ceilingHeightMeters: spec.ceilingHeightMeters,
+        floorPlanDimensions: spec.floorPlanDimensions,
+        hasPrivateTerrace: spec.hasPrivateTerrace,
+        hasHotSpringAccess: spec.hasHotSpringAccess,
         pricePerNight: spec.pricePerNight,
         imageUrl: spec.imageUrl,
         fallbackGradient: spec.fallbackGradient,
-        ...copy,
+        name: copy.name,
+        tagline: copy.tagline,
+        bedType: copy.bedType,
+        view: copy.view,
+        floor: copy.floor,
+        imageAlt: copy.imageAlt,
+        highlights: copy.highlights,
+        amenities: copy.amenities,
       };
     });
 

@@ -1,25 +1,27 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { FormEvent } from 'react';
 import { ArrowDownRight, Calendar, Users } from 'lucide-react';
 import { useLanguage } from '../hooks/useLanguage';
-import type { BookingInitialState } from '../types/hotel';
+import type { HeroAvailabilityState } from '../types/hotel';
 import { addDaysToIsoDate, TODAY_ISO } from '../utils/booking';
 import { LuxuryImage } from './LuxuryImage';
 import { LuxurySelect } from './LuxurySelect';
 import type { LuxurySelectOption } from './LuxurySelect';
 
 interface HeroProps {
-  readonly defaultBooking: BookingInitialState;
-  readonly onQuickBook: (initialState: BookingInitialState) => void;
+  readonly availability: HeroAvailabilityState;
+  readonly onAvailabilityChange: (nextState: HeroAvailabilityState) => void;
+  readonly onCheckAvailability: (nextState: HeroAvailabilityState) => void;
 }
 
 const GUEST_COUNTS: readonly number[] = [1, 2, 3, 4, 5, 6];
 
-export function Hero({ defaultBooking, onQuickBook }: HeroProps) {
+export function Hero({
+  availability,
+  onAvailabilityChange,
+  onCheckAvailability,
+}: HeroProps) {
   const { dictionary, heroImageUrl, heroFallbackGradient } = useLanguage();
-  const [checkIn, setCheckIn] = useState<string>(defaultBooking.checkIn);
-  const [checkOut, setCheckOut] = useState<string>(defaultBooking.checkOut);
-  const [guests, setGuests] = useState<number>(defaultBooking.guests);
 
   const guestOptions = useMemo<readonly LuxurySelectOption[]>(
     () =>
@@ -31,22 +33,43 @@ export function Hero({ defaultBooking, onQuickBook }: HeroProps) {
   );
 
   const handleCheckInChange = (nextCheckIn: string): void => {
-    setCheckIn(nextCheckIn);
-    if (nextCheckIn >= checkOut) {
-      setCheckOut(addDaysToIsoDate(nextCheckIn, 1));
-    }
+    const nextCheckOut =
+      nextCheckIn >= availability.checkOut
+        ? addDaysToIsoDate(nextCheckIn, 1)
+        : availability.checkOut;
+
+    onAvailabilityChange({
+      ...availability,
+      checkIn: nextCheckIn,
+      checkOut: nextCheckOut,
+    });
+  };
+
+  const handleCheckOutChange = (nextCheckOut: string): void => {
+    onAvailabilityChange({
+      ...availability,
+      checkOut: nextCheckOut,
+    });
+  };
+
+  const handleGuestsChange = (nextGuests: number): void => {
+    onAvailabilityChange({
+      ...availability,
+      guests: nextGuests,
+    });
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     const safeCheckOut =
-      checkOut > checkIn ? checkOut : addDaysToIsoDate(checkIn, 1);
+      availability.checkOut > availability.checkIn
+        ? availability.checkOut
+        : addDaysToIsoDate(availability.checkIn, 1);
 
-    onQuickBook({
-      checkIn,
+    onCheckAvailability({
+      checkIn: availability.checkIn,
       checkOut: safeCheckOut,
-      guests,
-      suiteId: defaultBooking.suiteId,
+      guests: availability.guests,
     });
   };
 
@@ -143,7 +166,7 @@ export function Hero({ defaultBooking, onQuickBook }: HeroProps) {
                 aria-label={dictionary.hero.checkInAria}
                 data-i18n-aria="hero.checkInAria"
                 min={TODAY_ISO}
-                value={checkIn}
+                value={availability.checkIn}
                 onChange={(e) => handleCheckInChange(e.target.value)}
                 required
                 className="h-12 w-full rounded-xl border border-gold/25 bg-obsidian/80 px-4 text-sm text-ivory transition-colors focus:border-champagne focus:outline-none"
@@ -160,9 +183,9 @@ export function Hero({ defaultBooking, onQuickBook }: HeroProps) {
                 type="date"
                 aria-label={dictionary.hero.checkOutAria}
                 data-i18n-aria="hero.checkOutAria"
-                min={addDaysToIsoDate(checkIn, 1)}
-                value={checkOut}
-                onChange={(e) => setCheckOut(e.target.value)}
+                min={addDaysToIsoDate(availability.checkIn, 1)}
+                value={availability.checkOut}
+                onChange={(e) => handleCheckOutChange(e.target.value)}
                 required
                 className="h-12 w-full rounded-xl border border-gold/25 bg-obsidian/80 px-4 text-sm text-ivory transition-colors focus:border-champagne focus:outline-none"
               />
@@ -177,9 +200,9 @@ export function Hero({ defaultBooking, onQuickBook }: HeroProps) {
               <LuxurySelect
                 ariaLabel={dictionary.hero.guestsAria}
                 dataI18nAria="hero.guestsAria"
-                value={String(guests)}
+                value={String(availability.guests)}
                 options={guestOptions}
-                onChange={(nextValue) => setGuests(Number(nextValue))}
+                onChange={(nextValue) => handleGuestsChange(Number(nextValue))}
                 buttonClassName="h-12"
               />
             </div>

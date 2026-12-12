@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Menu, Moon, Sparkles, Sun, X } from 'lucide-react';
+import { BookmarkCheck, Menu, Moon, Sparkles, Sun, X } from 'lucide-react';
+import { useCurrency } from '../hooks/useCurrency';
 import { useLanguage } from '../hooks/useLanguage';
 import { useTheme } from '../hooks/useTheme';
+import type { CurrencyCode } from '../types/hotel';
 import type { SupportedLocale } from '../types/i18n';
 
 interface NavbarProps {
   readonly onOpenBooking: () => void;
+  readonly onOpenMyBooking: () => void;
+  readonly hasActiveReservation: boolean;
 }
 
 const LOCALE_OPTIONS: readonly {
@@ -18,8 +22,22 @@ const LOCALE_OPTIONS: readonly {
   { code: 'ru', label: 'RU', nativeName: 'Русский' },
 ];
 
-export function Navbar({ onOpenBooking }: NavbarProps) {
+const CURRENCY_OPTIONS: readonly {
+  readonly code: CurrencyCode;
+  readonly label: string;
+}[] = [
+  { code: 'USD', label: 'USD $' },
+  { code: 'EUR', label: 'EUR €' },
+  { code: 'GEL', label: 'GEL ₾' },
+];
+
+export function Navbar({
+  onOpenBooking,
+  onOpenMyBooking,
+  hasActiveReservation,
+}: NavbarProps) {
   const { locale, setLocale, dictionary, navLinks } = useLanguage();
+  const { currency, setCurrency } = useCurrency();
   const { theme, toggleTheme } = useTheme();
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
@@ -65,6 +83,11 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
     onOpenBooking();
   };
 
+  const handleMobileMyBookingClick = (): void => {
+    setIsMobileMenuOpen(false);
+    onOpenMyBooking();
+  };
+
   const themeButtonAria =
     theme === 'dark'
       ? dictionary.nav.switchToLightAria
@@ -81,7 +104,7 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
         boxShadow: isScrolled ? 'var(--navbar-shadow)' : 'none',
       }}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8 lg:px-10">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-4 sm:px-8 lg:px-10">
         {/* Brand Wordmark */}
         <a
           href="#top"
@@ -96,7 +119,7 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
           </span>
           <span
             data-i18n="nav.sanctuaryTag"
-            className="hidden border-l border-gold/25 pl-3 text-[10px] uppercase tracking-[0.26em] text-muted xl:inline-block"
+            className="hidden border-l border-gold/25 pl-3 text-[10px] uppercase tracking-[0.24em] text-muted 2xl:inline-block"
           >
             {dictionary.nav.sanctuaryTag}
           </span>
@@ -106,7 +129,7 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
         <nav
           aria-label={dictionary.nav.primaryNavAria}
           data-i18n-aria="nav.primaryNavAria"
-          className="hidden items-center gap-6 lg:gap-8 md:flex"
+          className="hidden items-center gap-5 xl:gap-7 lg:flex"
         >
           {navLinks.map((link) => {
             const routeKey = link.href.replace('#', '');
@@ -115,7 +138,7 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
                 key={link.href}
                 href={link.href}
                 data-i18n={`nav.${routeKey}`}
-                className="group relative whitespace-nowrap py-1 text-xs font-medium uppercase tracking-[0.2em] text-ivory/85 transition-colors duration-300 hover:text-champagne"
+                className="group relative whitespace-nowrap py-1 text-xs font-medium uppercase tracking-[0.18em] text-ivory/85 transition-colors duration-300 hover:text-champagne"
               >
                 {link.label}
                 <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-gradient-to-r from-gold via-champagne to-transparent transition-transform duration-300 group-hover:scale-x-100" />
@@ -124,9 +147,36 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
           })}
         </nav>
 
-        {/* Actions: Language Switcher + Theme Toggle + Book Now + Mobile Menu */}
-        <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
-          {/* Sleek Language Switcher (Desktop & Tablet) */}
+        {/* Actions: Currency + Language + Theme + My Booking + Book Now + Mobile Menu */}
+        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+          {/* Currency Switcher (Desktop) */}
+          <div
+            role="group"
+            aria-label={dictionary.nav.currencySwitcherAria}
+            data-i18n-aria="nav.currencySwitcherAria"
+            className="hidden items-center rounded-full border border-gold/30 bg-charcoal/85 p-0.5 backdrop-blur-md md:inline-flex"
+          >
+            {CURRENCY_OPTIONS.map((opt) => {
+              const isSelected = currency === opt.code;
+              return (
+                <button
+                  key={opt.code}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setCurrency(opt.code)}
+                  className={`whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-semibold tracking-[0.08em] transition-all duration-200 ${
+                    isSelected
+                      ? 'bg-gold/20 text-champagne shadow-[inset_0_0_0_1px_rgba(var(--color-accent-gold),0.45)]'
+                      : 'text-muted hover:text-ivory'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Language Switcher (Desktop & Tablet) */}
           <div
             role="group"
             aria-label={dictionary.nav.languageSwitcherAria}
@@ -143,7 +193,7 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
                   title={opt.nativeName}
                   aria-pressed={isSelected}
                   onClick={() => setLocale(opt.code)}
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-[0.12em] transition-all duration-200 ${
+                  className={`rounded-full px-2 py-1 text-[10px] font-semibold tracking-[0.1em] transition-all duration-200 ${
                     isSelected
                       ? 'bg-gold/20 text-champagne shadow-[inset_0_0_0_1px_rgba(var(--color-accent-gold),0.45)]'
                       : 'text-muted hover:text-ivory'
@@ -160,12 +210,11 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
             type="button"
             onClick={toggleTheme}
             aria-label={themeButtonAria}
-            aria-pressed={theme === 'light'}
             data-i18n-aria={
               theme === 'dark' ? 'nav.switchToLightAria' : 'nav.switchToDarkAria'
             }
             title={themeButtonAria}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-gold/30 bg-charcoal/85 text-champagne transition-colors hover:border-champagne hover:bg-gold/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-charcoal/85 text-champagne transition-colors hover:border-champagne hover:bg-gold/10"
           >
             {theme === 'dark' ? (
               <Sun className="h-4 w-4" aria-hidden="true" />
@@ -174,17 +223,33 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
             )}
           </button>
 
+          {/* My Booking Lookup Trigger */}
+          <button
+            type="button"
+            onClick={onOpenMyBooking}
+            className="relative hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-gold/35 bg-charcoal/85 px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.14em] text-ivory transition-colors hover:border-champagne hover:text-champagne sm:inline-flex"
+          >
+            <BookmarkCheck className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
+            <span data-i18n="nav.myBooking">{dictionary.nav.myBooking}</span>
+            {hasActiveReservation && (
+              <span
+                aria-hidden="true"
+                className="ambient-glow ml-0.5 h-2 w-2 shrink-0 rounded-full bg-gold shadow-[0_0_8px_rgba(212,175,55,0.8)]"
+              />
+            )}
+          </button>
+
           {/* Book Now CTA */}
           <button
             type="button"
             onClick={onOpenBooking}
-            className="metallic-gold-btn hidden items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-xs uppercase tracking-[0.16em] lg:px-5 sm:inline-flex"
+            className="metallic-gold-btn hidden items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.15em] xl:px-5 sm:inline-flex"
           >
             <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span data-i18n="nav.bookNow">{dictionary.nav.bookNow}</span>
           </button>
 
-          {/* Mobile Menu Toggle */}
+          {/* Mobile / Tablet Menu Toggle */}
           <button
             type="button"
             aria-label={
@@ -198,24 +263,30 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-nav-drawer"
             onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gold/30 bg-charcoal/85 text-ivory transition-colors hover:border-champagne hover:text-champagne md:hidden"
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-gold/30 bg-charcoal/85 text-ivory transition-colors hover:border-champagne hover:text-champagne lg:hidden"
           >
             {isMobileMenuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
             ) : (
               <Menu className="h-5 w-5" aria-hidden="true" />
             )}
+            {hasActiveReservation && !isMobileMenuOpen && (
+              <span
+                aria-hidden="true"
+                className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-gold sm:hidden"
+              />
+            )}
           </button>
         </div>
       </div>
 
-      {/* Mobile Slide-Down Drawer */}
+      {/* Mobile / Tablet Slide-Down Drawer */}
       <div
         id="mobile-nav-drawer"
         aria-hidden={!isMobileMenuOpen}
-        className={`overflow-hidden transition-all duration-500 ease-out md:hidden ${
+        className={`overflow-hidden transition-all duration-500 ease-out lg:hidden ${
           isMobileMenuOpen
-            ? 'max-h-[28rem] border-t border-gold/20 opacity-100'
+            ? 'max-h-[34rem] border-t border-gold/20 opacity-100'
             : 'pointer-events-none max-h-0 opacity-0'
         }`}
       >
@@ -224,11 +295,43 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
           data-i18n-aria="nav.mobileNavAria"
           className="flex flex-col gap-1 bg-obsidian/95 px-6 py-6 backdrop-blur-xl"
         >
+          {/* Mobile Currency Switcher */}
+          <div className="mb-2 flex items-center justify-between border-b border-gold/15 pb-3 md:hidden">
+            <span className="text-[11px] uppercase tracking-[0.16em] text-muted">
+              {dictionary.nav.currencySwitcherAria}
+            </span>
+            <div
+              role="group"
+              aria-label={dictionary.nav.currencySwitcherAria}
+              className="inline-flex items-center rounded-full border border-gold/30 bg-charcoal p-0.5"
+            >
+              {CURRENCY_OPTIONS.map((opt) => {
+                const isSelected = currency === opt.code;
+                return (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    tabIndex={isMobileMenuOpen ? 0 : -1}
+                    aria-pressed={isSelected}
+                    onClick={() => setCurrency(opt.code)}
+                    className={`rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-[0.08em] transition-all ${
+                      isSelected
+                        ? 'bg-gold/20 text-champagne shadow-[inset_0_0_0_1px_rgba(var(--color-accent-gold),0.45)]'
+                        : 'text-muted hover:text-ivory'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Mobile Language Switcher */}
-          <div className="mb-3 flex items-center justify-between border-b border-gold/15 pb-4 sm:hidden">
+          <div className="mb-2 flex items-center justify-between border-b border-gold/15 pb-3 sm:hidden">
             <span
               data-i18n="nav.languageSwitcherAria"
-              className="text-[11px] uppercase tracking-[0.18em] text-muted"
+              className="text-[11px] uppercase tracking-[0.16em] text-muted"
             >
               {dictionary.nav.languageSwitcherAria}
             </span>
@@ -269,24 +372,43 @@ export function Navbar({ onOpenBooking }: NavbarProps) {
                 tabIndex={isMobileMenuOpen ? 0 : -1}
                 data-i18n={`nav.${routeKey}`}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center justify-between border-b border-gold/10 py-3.5 text-xs font-medium uppercase tracking-[0.2em] text-ivory/90 transition-colors hover:text-champagne"
+                className="flex items-center justify-between border-b border-gold/10 py-3 text-xs font-medium uppercase tracking-[0.2em] text-ivory/90 transition-colors hover:text-champagne"
               >
                 <span>{link.label}</span>
                 <span className="text-gold/60">→</span>
               </a>
             );
           })}
-          <button
-            type="button"
-            tabIndex={isMobileMenuOpen ? 0 : -1}
-            onClick={handleMobileBookClick}
-            className="metallic-gold-btn mt-4 flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-xs uppercase tracking-[0.18em]"
-          >
-            <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span data-i18n="nav.bookYourSanctuary">
-              {dictionary.nav.bookYourSanctuary}
-            </span>
-          </button>
+
+          <div className="mt-4 flex flex-col gap-2.5 sm:hidden">
+            <button
+              type="button"
+              tabIndex={isMobileMenuOpen ? 0 : -1}
+              onClick={handleMobileMyBookingClick}
+              className="flex w-full items-center justify-center gap-2 rounded-full border border-gold/40 bg-charcoal py-3 text-xs font-medium uppercase tracking-[0.18em] text-ivory transition-colors hover:border-champagne hover:text-champagne"
+            >
+              <BookmarkCheck className="h-4 w-4 text-gold" aria-hidden="true" />
+              <span data-i18n="nav.myBooking">{dictionary.nav.myBooking}</span>
+              {hasActiveReservation && (
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 rounded-full bg-gold"
+                />
+              )}
+            </button>
+
+            <button
+              type="button"
+              tabIndex={isMobileMenuOpen ? 0 : -1}
+              onClick={handleMobileBookClick}
+              className="metallic-gold-btn flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-xs uppercase tracking-[0.18em]"
+            >
+              <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span data-i18n="nav.bookYourSanctuary">
+                {dictionary.nav.bookYourSanctuary}
+              </span>
+            </button>
+          </div>
         </nav>
       </div>
     </header>

@@ -38,6 +38,7 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
       amenities: 'Amenities',
       suites: 'Suites',
       contact: 'Contact',
+      myBooking: 'My Booking',
       bookNow: 'Book Now',
       bookYourSanctuary: 'Book Your Sanctuary',
       primaryNavAria: 'Primary Navigation',
@@ -45,6 +46,7 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
       openMenuAria: 'Open navigation menu',
       closeMenuAria: 'Close navigation menu',
       languageSwitcherAria: 'Select website language',
+      currencySwitcherAria: 'Select display currency',
       switchToLightAria: 'Switch to luxury light mode',
       switchToDarkAria: 'Switch to signature dark mode',
     },
@@ -205,6 +207,10 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
         thermal: 'Thermal Access',
         penthouse: 'Penthouse',
       },
+      compareSuitesButton: 'Compare Suites',
+      floorPlanButton: 'Floor Plan & Specs',
+      capacityWarningBadge: 'Max {max} Guests — Select Larger Suite',
+      eligibleForGuestsBadge: 'Fits {guests}',
       perNight: 'per night',
       sqmUnit: 'm²',
       sqftUnit: 'ft²',
@@ -290,13 +296,54 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
         },
       },
     },
+    compareModal: {
+      eyebrow: 'Suite Comparison Matrix',
+      title: 'Compare Private Residences',
+      subtitle:
+        'Evaluate architectural proportions, views, and thermal privileges side by side.',
+      closeAria: 'Close suite comparison',
+      featureColumn: 'Specification',
+      nightlyRate: 'Nightly Rate',
+      area: 'Interior Area',
+      bedConfig: 'Bed Configuration',
+      view: 'Signature View',
+      terraceAndThermal: 'Private Terrace & Thermal',
+      maxGuests: 'Maximum Guests',
+      selectSuite: 'Select Suite',
+      included: 'Included',
+      hotSpringSuiteAccess: 'Hot Spring Access',
+      privateBalcony: 'Atrium Balcony',
+      privateTerrace: 'Private Terrace',
+      suitableForSearch: 'Eligible for {guests}',
+      exceedsSearch: 'Max {max} Guests',
+    },
+    floorPlanModal: {
+      eyebrow: 'Architectural Blueprint',
+      closeAria: 'Close floor plan viewer',
+      dimensionsTitle: 'Spatial Proportions',
+      ceilingLabel: 'Ceiling Height',
+      amenitiesTitle: 'Included Residence Privileges',
+      reserveButton: 'Reserve This Suite',
+      architecturalScaleNote: 'Schematic Architectural Layout · Not To Scale',
+      rooms: {
+        masterBedroom: 'Master Suite',
+        privateSalon: 'Living Salon',
+        spaBath: 'Marble Spa Bath',
+        thermalLoggia: '40°C Thermal Loggia',
+        balconyTerrace: 'Skyline Terrace',
+        foyerGallery: 'Private Foyer',
+        diningSalon: '8-Seat Dining Salon',
+        privateSauna: 'Cedar Sauna & Steam',
+        rooftopDeck: 'Rooftop Fire Deck',
+      },
+    },
     booking: {
       conciergeEyebrow: 'Private Concierge Desk',
       modalTitle: 'Curate Your Sanctuary Stay',
       confirmedTitle: 'Reservation Confirmed',
       closeAria: 'Close booking dialog',
       step1: '1. Stay Dates & Residence',
-      step2: '2. Curated Sanctuary Enhancements',
+      step2: '2. Curate Your Stay',
       step3: '3. Guest Registration',
       checkIn: 'Check-in',
       checkOut: 'Check-out',
@@ -332,6 +379,7 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
       conciergeTaxLabel: 'Concierge Service & City Taxes (12%)',
       estimatedTotalLabel: 'Estimated Total',
       confirmReservation: 'Confirm Reservation',
+      confirmingAvailability: 'Confirming Suite Availability...',
       guaranteeNote: 'No charge today · Flexible cancellation 48h prior',
       errors: {
         checkIn: 'Please select a check-in date.',
@@ -343,6 +391,8 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
       },
       confirmation: {
         referencePrefix: 'Reference',
+        copyReferenceCode: 'Copy Reference Code',
+        copiedReferenceCode: 'Copied!',
         awaitArrivalPrefix: 'We Await Your Arrival,',
         dispatchedPrefix:
           'Your private butler has prepared your dossier and dispatched a signed itinerary to',
@@ -357,35 +407,72 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
         returnToHotel: 'Return To HOTEL +',
       },
       addons: {
-        'private-cabana': {
-          name: 'Skyline Infinity Private Cabana',
-          category: 'Poolside Privilege',
+        'geothermal-session': {
+          name: 'Private Geothermal Hot Spring Night Session',
+          category: 'Thermal Sanctuary',
           description:
-            'Full-day reservation of a heated draped cabana overlooking the city with chilled Dom Pérignon Vintage.',
-          detail: 'Includes 1 bottle Vintage Champagne & artisanal fruit platter',
+            'Exclusive after-hours candlelit access to the 40°C volcanic basalt baths and private hinoki alcove.',
+          detail: '90 minutes · Herbal infusion & mineral robes',
         },
-        'obsidian-ritual': {
-          name: '90-Min Obsidian Thermal Ritual',
-          category: 'Thermal Spa',
-          description:
-            'Private basalt hot-stone massage paired with exclusive after-hours access to a hinoki soaking alcove.',
-          detail: '90 minutes · Private thermal suite included',
-        },
-        'michelin-tasting': {
-          name: "Atelier Aurelia Chef's Tasting",
-          category: 'Michelin Gastronomy',
-          description:
-            'Nine-course nocturnal tasting menu at our two-Michelin-starred dining room with reserve wine pairing.',
-          detail: 'Guaranteed prime salon seating at 20:00',
-        },
-        'maybach-transfer': {
-          name: 'Chauffeur Maybach S-Class Transfer',
+        'airport-transfer': {
+          name: 'Chauffeur Airport Transfer',
           category: 'Private Arrival',
           description:
-            'Tarmac or terminal meet-and-greet with chilled espresso, scented towels, and express in-suite check-in.',
-          detail: 'Round-trip private airport or helipad transfer',
+            'Seamless terminal or tarmac meet-and-greet with chilled refreshments and express suite check-in.',
+          detail: 'Round-trip private executive transfer',
+        },
+        'champagne-tasting': {
+          name: "In-Suite Champagne & Chef's Tasting Menu",
+          category: 'Michelin Gastronomy',
+          description:
+            'Private multi-course nocturnal tasting menu from Atelier Aurelia paired with chilled vintage champagne.',
+          detail: 'Served privately in your suite salon',
+        },
+        'personal-trainer': {
+          name: 'Private Personal Trainer Session',
+          category: 'Apex Performance',
+          description:
+            'One-on-one biometric conditioning, Technogym Artis coaching, and cryo-recovery guidance.',
+          detail: '60-minute tailored session + recovery shake',
         },
       },
+    },
+    myBooking: {
+      eyebrow: 'Reservation Vault',
+      title: 'My Booking Lookup',
+      closeAria: 'Close booking lookup',
+      searchPlaceholder: 'Search by HP-XXXX code or guest email...',
+      searchButton: 'Find Booking',
+      activeBookingBadge: 'Active Reservation',
+      bookedOnLabel: 'Booked On',
+      guestLabel: 'Primary Guest',
+      emptyTitle: 'No Active Reservation Found',
+      emptyDescription:
+        'Reserve any suite or penthouse to receive an instant HP-XXXX reference code saved securely to this device.',
+      notFoundMessage:
+        'No reservation matched that reference code or email address.',
+      cancelReservation: 'Cancel Reservation',
+      confirmCancelPrompt: 'Cancel this reservation and clear it from your itinerary?',
+      confirmCancelButton: 'Confirm Cancellation',
+      keepReservationButton: 'Keep Booking',
+      exploreSuitesButton: 'Explore Suites',
+    },
+    toasts: {
+      dismissAria: 'Dismiss notification',
+      availabilityFilteredTitle: 'Availability Updated',
+      availabilityFilteredBody:
+        'Showing suites for {guests} from {checkIn} to {checkOut}.',
+      reservationConfirmedTitle: 'Reservation Confirmed',
+      reservationConfirmedBody:
+        'Reference {code} saved for {suite}. Your private dossier is ready.',
+      referenceCopiedTitle: 'Reference Copied',
+      referenceCopiedBody: 'Booking code {code} copied to your clipboard.',
+      reservationCancelledTitle: 'Reservation Cancelled',
+      reservationCancelledBody:
+        'Booking {code} has been removed from your active itinerary.',
+      dispatchSubscribedTitle: 'Private Dispatch Joined',
+      dispatchSubscribedBody:
+        'Your email has been added to HOTEL + seasonal salon invitations.',
     },
     footer: {
       brandDescription:
@@ -428,6 +515,7 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
       amenities: 'სერვისები',
       suites: 'ლუქსები',
       contact: 'კონტაქტი',
+      myBooking: 'ჩემი ჯავშანი',
       bookNow: 'დაჯავშნა',
       bookYourSanctuary: 'დაჯავშნეთ რეზიდენცია',
       primaryNavAria: 'მთავარი ნავიგაცია',
@@ -435,6 +523,7 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
       openMenuAria: 'ნავიგაციის მენიუს გახსნა',
       closeMenuAria: 'ნავიგაციის მენიუს დახურვა',
       languageSwitcherAria: 'აირჩიეთ საიტის ენა',
+      currencySwitcherAria: 'აირჩიეთ ვალუტა',
       switchToLightAria: 'ნათელ რეჟიმზე გადართვა',
       switchToDarkAria: 'ბნელ რეჟიმზე გადართვა',
     },
@@ -595,6 +684,10 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
         thermal: 'თერმული წვდომა',
         penthouse: 'პენტჰაუსი',
       },
+      compareSuitesButton: 'ლუქსების შედარება',
+      floorPlanButton: 'გეგმარება და სპეციფიკაცია',
+      capacityWarningBadge: 'მაქს. {max} სტუმარი — აირჩიეთ უფრო დიდი ლუქსი',
+      eligibleForGuestsBadge: '{guests} · თავსებადია',
       perNight: 'ღამეში',
       sqmUnit: 'მ²',
       sqftUnit: 'ფუტი²',
@@ -680,13 +773,54 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
         },
       },
     },
+    compareModal: {
+      eyebrow: 'შედარების ცხრილი',
+      title: 'კერძო რეზიდენციების შედარება',
+      subtitle:
+        'შეაფასეთ არქიტექტურული პროპორციები, ხედები და თერმული პრივილეგიები გვერდიგვერდ.',
+      closeAria: 'შედარების ფანჯრის დახურვა',
+      featureColumn: 'მახასიათებელი',
+      nightlyRate: 'ღამის ფასი',
+      area: 'შიდა ფართობი',
+      bedConfig: 'საწოლების კონფიგურაცია',
+      view: 'ხედი',
+      terraceAndThermal: 'ტერასა და თერმული წვდომა',
+      maxGuests: 'მაქს. სტუმრები',
+      selectSuite: 'ლუქსის არჩევა',
+      included: 'ჩართულია',
+      hotSpringSuiteAccess: 'თერმული წყაროები',
+      privateBalcony: 'ატრიუმის აივანი',
+      privateTerrace: 'კერძო ტერასა',
+      suitableForSearch: 'თავსებადია {guests}-თვის',
+      exceedsSearch: 'მაქს. {max} სტუმარი',
+    },
+    floorPlanModal: {
+      eyebrow: 'არქიტექტურული გეგმა',
+      closeAria: 'გეგმარების ფანჯრის დახურვა',
+      dimensionsTitle: 'სივრცითი პროპორციები',
+      ceilingLabel: 'ჭერის სიმაღლე',
+      amenitiesTitle: 'რეზიდენციის პრივილეგიები',
+      reserveButton: 'ამ ლუქსის დაჯავშნა',
+      architecturalScaleNote: 'სქემატური არქიტექტურული გეგმა · არამასშტაბური',
+      rooms: {
+        masterBedroom: 'მასტერ-საძინებელი',
+        privateSalon: 'მისაღები სალონი',
+        spaBath: 'მარმარილოს სპა-აბაზანა',
+        thermalLoggia: '40°C თერმული ლოჯია',
+        balconyTerrace: 'პანორამული ტერასა',
+        foyerGallery: 'კერძო ფოიე',
+        diningSalon: '8-ადგილიანი სასადილო',
+        privateSauna: 'კედრის საუნა და ორთქლი',
+        rooftopDeck: 'სახურავის ტერასა',
+      },
+    },
     booking: {
       conciergeEyebrow: 'კერძო კონსიერჟის სამსახური',
       modalTitle: 'დაგეგმეთ თქვენი ვიზიტი',
       confirmedTitle: 'ჯავშანი დადასტურებულია',
       closeAria: 'ჯავშნის ფანჯრის დახურვა',
       step1: '1. თარიღები და რეზიდენცია',
-      step2: '2. ექსკლუზიური დამატებები',
+      step2: '2. დაგეგმეთ თქვენი დასვენება',
       step3: '3. სტუმრის რეგისტრაცია',
       checkIn: 'შესვლა',
       checkOut: 'გასვლა',
@@ -722,6 +856,7 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
       conciergeTaxLabel: 'კონსიერჟის მომსახურება და გადასახადები (12%)',
       estimatedTotalLabel: 'სავარაუდო ჯამი',
       confirmReservation: 'ჯავშნის დადასტურება',
+      confirmingAvailability: 'ხელმისაწვდომობის დადასტურება...',
       guaranteeNote: 'დღეს გადახდა არ ხდება · უფასო გაუქმება 48 საათით ადრე',
       errors: {
         checkIn: 'გთხოვთ აირჩიოთ შესვლის თარიღი.',
@@ -733,6 +868,8 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
       },
       confirmation: {
         referencePrefix: 'ჯავშნის კოდი',
+        copyReferenceCode: 'კოდის კოპირება',
+        copiedReferenceCode: 'დაკოპირდა!',
         awaitArrivalPrefix: 'მოუთმენლად გელით,',
         dispatchedPrefix:
           'თქვენმა პერსონალურმა ბატლერმა მოამზადა დოსიე და გაგზავნა დადასტურებული მარშრუტი მისამართზე',
@@ -747,35 +884,72 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
         returnToHotel: 'HOTEL +-ზე დაბრუნება',
       },
       addons: {
-        'private-cabana': {
-          name: 'ინფინიტი აუზის კერძო კაბანა',
-          category: 'აუზის პრივილეგია',
+        'geothermal-session': {
+          name: 'გეოთერმული წყაროების კერძო ღამის სესია',
+          category: 'თერმული სანქტუარი',
           description:
-            'მთელი დღით დაჯავშნილი თბილი კაბანა ქალაქის ხედით და გაცივებული Dom Pérignon Vintage-ით.',
-          detail: 'მოიცავს 1 ბოთლ ვინტაჟურ შამპანურს და ხილის ასორტს',
+            'დახურული ღამის წვდომა 40°C ვულკანურ ბაზალტის აბაზანებსა და ჰინოკის სივრცეში სანთლების შუქზე.',
+          detail: '90 წუთი · მცენარეული ჩაი და მინერალური ხალათები',
         },
-        'obsidian-ritual': {
-          name: '90-წუთიანი ობსიდიანის თერმული რიტუალი',
-          category: 'თერმული სპა',
-          description:
-            'ცხელი ბაზალტის ქვების მასაჟი და ექსკლუზიური საღამოს წვდომა ჰინოკის აბაზანაზე.',
-          detail: '90 წუთი · კერძო თერმული სივრცე ჩართულია',
-        },
-        'michelin-tasting': {
-          name: 'Atelier Aurelia-ს შეფის სადეგუსტაციო მენიუ',
-          category: 'მიშლენის გასტრონომია',
-          description:
-            'ცხრაკერძიანი საღამოს მენიუ ჩვენს ორვარსკვლავიან რესტორანში სომელიეს შერჩეული ღვინით.',
-          detail: 'გარანტირებული მაგიდა მთავარ სალონში 20:00 საათზე',
-        },
-        'maybach-transfer': {
-          name: 'Maybach S-Class მძღოლის ტრანსფერი',
+        'airport-transfer': {
+          name: 'მძღოლის აეროპორტის ტრანსფერი',
           category: 'კერძო დახვედრა',
           description:
-            'აეროპორტში დახვედრა ცივი ესპრესოთი, სურნელოვანი პირსახოცებით და ნომერში ექსპრეს რეგისტრაციით.',
-          detail: 'ორმხრივი კერძო ტრანსფერი აეროპორტიდან ან ვერტოდრომიდან',
+            'დახვედრა ტერმინალთან გაცივებული სასმელებითა და ნომერში ექსპრეს-დაბინავებით.',
+          detail: 'ორმხრივი კერძო აღმასრულებელი ტრანსფერი',
+        },
+        'champagne-tasting': {
+          name: 'შამპანური ნომერში და შეფის სადეგუსტაციო მენიუ',
+          category: 'მიშლენის გასტრონომია',
+          description:
+            'Atelier Aurelia-ს მრავალკერძიანი საღამოს მენიუ გაცივებულ ვინტაჟურ შამპანურთან ერთად.',
+          detail: 'მიირთმევა კერძოდ თქვენი ლუქსის სალონში',
+        },
+        'personal-trainer': {
+          name: 'პერსონალური მწვრთნელის კერძო სესია',
+          category: 'Apex ფიტნესი',
+          description:
+            'ინდივიდუალური ბიომეტრიული ვარჯიში Technogym Artis-ზე და კრიო-აღდგენის პროტოკოლი.',
+          detail: '60-წუთიანი სესია და აღმდგენი კოქტეილი',
         },
       },
+    },
+    myBooking: {
+      eyebrow: 'ჯავშნების არქივი',
+      title: 'ჩემი ჯავშნის ძიება',
+      closeAria: 'ჯავშნის ძიების დახურვა',
+      searchPlaceholder: 'ძიება HP-XXXX კოდით ან ელ. ფოსტით...',
+      searchButton: 'ძიება',
+      activeBookingBadge: 'აქტიური ჯავშანი',
+      bookedOnLabel: 'დაჯავშნის დრო',
+      guestLabel: 'მთავარი სტუმარი',
+      emptyTitle: 'აქტიური ჯავშანი ვერ მოიძებნა',
+      emptyDescription:
+        'დაჯავშნეთ ნებისმიერი ლუქსი ან პენტჰაუსი და მიიღეთ HP-XXXX კოდი, რომელიც უსაფრთხოდ შეინახება ამ მოწყობილობაზე.',
+      notFoundMessage:
+        'ამ კოდით ან ელ. ფოსტით ჯავშანი ვერ მოიძებნა.',
+      cancelReservation: 'ჯავშნის გაუქმება',
+      confirmCancelPrompt: 'დარწმუნებული ხართ, რომ გსურთ ჯავშნის გაუქმება?',
+      confirmCancelButton: 'გაუქმების დადასტურება',
+      keepReservationButton: 'შენარჩუნება',
+      exploreSuitesButton: 'ლუქსების ნახვა',
+    },
+    toasts: {
+      dismissAria: 'შეტყობინების დახურვა',
+      availabilityFilteredTitle: 'ხელმისაწვდომობა განახლდა',
+      availabilityFilteredBody:
+        'ნაჩვენებია ლუქსები ({guests}) · {checkIn} – {checkOut}.',
+      reservationConfirmedTitle: 'ჯავშანი დადასტურებულია',
+      reservationConfirmedBody:
+        'კოდი {code} შენახულია რეზიდენციისთვის {suite}.',
+      referenceCopiedTitle: 'კოდი დაკოპირდა',
+      referenceCopiedBody: 'ჯავშნის კოდი {code} დაკოპირდა ბუფერში.',
+      reservationCancelledTitle: 'ჯავშანი გაუქმდა',
+      reservationCancelledBody:
+        'ჯავშანი {code} წაიშალა თქვენი აქტიური სიიდან.',
+      dispatchSubscribedTitle: 'გამოწერა გააქტიურდა',
+      dispatchSubscribedBody:
+        'თქვენი ელ. ფოსტა დაემატა HOTEL +-ის კერძო მოწვევების სიას.',
     },
     footer: {
       brandDescription:
@@ -818,6 +992,7 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
       amenities: 'Услуги',
       suites: 'Люксы',
       contact: 'Контакты',
+      myBooking: 'Моя бронь',
       bookNow: 'Бронировать',
       bookYourSanctuary: 'Забронировать визит',
       primaryNavAria: 'Основная навигация',
@@ -825,6 +1000,7 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
       openMenuAria: 'Открыть меню навигации',
       closeMenuAria: 'Закрыть меню навигации',
       languageSwitcherAria: 'Выбрать язык сайта',
+      currencySwitcherAria: 'Выбрать валюту',
       switchToLightAria: 'Переключить на светлую тему',
       switchToDarkAria: 'Переключить на тёмную тему',
     },
@@ -985,6 +1161,10 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
         thermal: 'Термальный доступ',
         penthouse: 'Пентхаус',
       },
+      compareSuitesButton: 'Сравнить люксы',
+      floorPlanButton: 'Планировка и параметры',
+      capacityWarningBadge: 'Макс. {max} гостей — выберите больший люкс',
+      eligibleForGuestsBadge: 'Подходит: {guests}',
       perNight: 'за ночь',
       sqmUnit: 'м²',
       sqftUnit: 'фт²',
@@ -1070,13 +1250,54 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
         },
       },
     },
+    compareModal: {
+      eyebrow: 'Сравнение резиденций',
+      title: 'Сравните наши люксы',
+      subtitle:
+        'Сопоставьте площадь, панорамные виды и термальные привилегии в одной таблице.',
+      closeAria: 'Закрыть сравнение люксов',
+      featureColumn: 'Параметр',
+      nightlyRate: 'Стоимость за ночь',
+      area: 'Площадь',
+      bedConfig: 'Спальные места',
+      view: 'Вид из окон',
+      terraceAndThermal: 'Терраса и термы',
+      maxGuests: 'Макс. гостей',
+      selectSuite: 'Выбрать люкс',
+      included: 'Включено',
+      hotSpringSuiteAccess: 'Термальный спа',
+      privateBalcony: 'Атриумный балкон',
+      privateTerrace: 'Частная терраса',
+      suitableForSearch: 'Подходит для {guests}',
+      exceedsSearch: 'Макс. {max} гостей',
+    },
+    floorPlanModal: {
+      eyebrow: 'Архитектурный чертёж',
+      closeAria: 'Закрыть планировку люкса',
+      dimensionsTitle: 'Пространственные пропорции',
+      ceilingLabel: 'Высота потолков',
+      amenitiesTitle: 'Привилегии резиденции',
+      reserveButton: 'Забронировать этот люкс',
+      architecturalScaleNote: 'Схематический архитектурный план · Не в масштабе',
+      rooms: {
+        masterBedroom: 'Мастер-спальня',
+        privateSalon: 'Гостиный салон',
+        spaBath: 'Мраморная спа-ванна',
+        thermalLoggia: 'Термальная лоджия 40°C',
+        balconyTerrace: 'Панорамная терраса',
+        foyerGallery: 'Приватный холл',
+        diningSalon: 'Обеденный зал (8 мест)',
+        privateSauna: 'Кедровая сауна и хаммам',
+        rooftopDeck: 'Терраса с очагом',
+      },
+    },
     booking: {
       conciergeEyebrow: 'Служба личного консьержа',
       modalTitle: 'Спланируйте ваше пребывание',
       confirmedTitle: 'Бронирование подтверждено',
       closeAria: 'Закрыть окно бронирования',
       step1: '1. Даты проживания и люкс',
-      step2: '2. Персональные привилегии',
+      step2: '2. Персональные дополнения',
       step3: '3. Данные гостя',
       checkIn: 'Заезд',
       checkOut: 'Выезд',
@@ -1112,6 +1333,7 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
       conciergeTaxLabel: 'Консьерж-сервис и городской налог (12%)',
       estimatedTotalLabel: 'Итоговая стоимость',
       confirmReservation: 'Подтвердить бронь',
+      confirmingAvailability: 'Подтверждение наличия люкса...',
       guaranteeNote: 'Без предоплаты сегодня · Бесплатная отмена за 48 часов',
       errors: {
         checkIn: 'Пожалуйста, выберите дату заезда.',
@@ -1123,6 +1345,8 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
       },
       confirmation: {
         referencePrefix: 'Номер брони',
+        copyReferenceCode: 'Копировать код',
+        copiedReferenceCode: 'Скопировано!',
         awaitArrivalPrefix: 'Мы ждём вашего визита,',
         dispatchedPrefix:
           'Ваш персональный батлер подготовил досье и направил подтверждённый маршрут на',
@@ -1137,35 +1361,72 @@ export const TRANSLATIONS: Readonly<Record<SupportedLocale, TranslationDictionar
         returnToHotel: 'Вернуться в HOTEL +',
       },
       addons: {
-        'private-cabana': {
-          name: 'Приватная кабана у панорамного бассейна',
-          category: 'Привилегия у воды',
-          description:
-            'Аренда тёплой кабаны на весь день с видом на город и охлаждённым Dom Pérignon Vintage.',
-          detail: 'Включает 1 бутылку винтажного шампанского и фруктовое плато',
-        },
-        'obsidian-ritual': {
-          name: '90-мин. термальный ритуал Obsidian',
+        'geothermal-session': {
+          name: 'Ночной приватный визит в геотермальные термы',
           category: 'Термальный спа',
           description:
-            'Массаж горячими базальтовыми камнями и закрытый доступ в купель хиноки после закрытия.',
-          detail: '90 минут · Приватный термальный сьют включён',
+            'Закрытый доступ при свечах в вулканические купели 40°C и приватную зону из дерева хиноки.',
+          detail: '90 минут · Травяной чай и минеральные халаты',
         },
-        'michelin-tasting': {
-          name: 'Дегустационный сет Atelier Aurelia',
-          category: 'Гастрономия Мишлен',
-          description:
-            'Вечерний ужин из девяти перемен в ресторане с двумя звёздами Мишлен и винным пейрингом.',
-          detail: 'Гарантированный стол в главном зале на 20:00',
-        },
-        'maybach-transfer': {
-          name: 'Трансфер с водителем на Maybach S-Class',
+        'airport-transfer': {
+          name: 'Трансфер из аэропорта с водителем',
           category: 'Частное прибытие',
           description:
-            'Встреча у борта или терминала, холодный эспрессо и экспресс-регистрация прямо в номере.',
-          detail: 'Индивидуальный трансфер из аэропорта или вертолётной площадки',
+            'Встреча у терминала или борта с прохладительными напитками и экспресс-заселением в номер.',
+          detail: 'Индивидуальный трансфер туда и обратно',
+        },
+        'champagne-tasting': {
+          name: 'Шампанское в люкс и дегустационный сет от шефа',
+          category: 'Гастрономия Мишлен',
+          description:
+            'Вечерний ужин из нескольких перемен от Atelier Aurelia с охлаждённым винтажным шампанским.',
+          detail: 'Подаётся приватно в гостиной вашего люкса',
+        },
+        'personal-trainer': {
+          name: 'Индивидуальная тренировка с персональным тренером',
+          category: 'Студия Apex',
+          description:
+            'Персональный биометрический тренинг на Technogym Artis и программа крио-восстановления.',
+          detail: '60 минут с мастером-тренером + напиток рекавери',
         },
       },
+    },
+    myBooking: {
+      eyebrow: 'Архив бронирований',
+      title: 'Поиск моей брони',
+      closeAria: 'Закрыть окно поиска брони',
+      searchPlaceholder: 'Поиск по коду HP-XXXX или email гостя...',
+      searchButton: 'Найти бронь',
+      activeBookingBadge: 'Активная бронь',
+      bookedOnLabel: 'Дата оформления',
+      guestLabel: 'Основной гость',
+      emptyTitle: 'Активное бронирование не найдено',
+      emptyDescription:
+        'Забронируйте любой люкс или пентхаус, чтобы получить код HP-XXXX и сохранить маршрут на этом устройстве.',
+      notFoundMessage:
+        'Бронирование по указанному коду или email не найдено.',
+      cancelReservation: 'Отменить бронь',
+      confirmCancelPrompt: 'Отменить это бронирование и удалить его из списка?',
+      confirmCancelButton: 'Подтвердить отмену',
+      keepReservationButton: 'Оставить бронь',
+      exploreSuitesButton: 'Выбрать люкс',
+    },
+    toasts: {
+      dismissAria: 'Закрыть уведомление',
+      availabilityFilteredTitle: 'Подбор обновлён',
+      availabilityFilteredBody:
+        'Показаны люксы ({guests}) · {checkIn} – {checkOut}.',
+      reservationConfirmedTitle: 'Бронирование подтверждено',
+      reservationConfirmedBody:
+        'Код {code} сохранён для резиденции {suite}.',
+      referenceCopiedTitle: 'Код скопирован',
+      referenceCopiedBody: 'Код бронирования {code} скопирован в буфер обмена.',
+      reservationCancelledTitle: 'Бронь отменена',
+      reservationCancelledBody:
+        'Бронирование {code} удалено из вашего активного списка.',
+      dispatchSubscribedTitle: 'Подписка оформлена',
+      dispatchSubscribedBody:
+        'Ваш адрес добавлен в список закрытых приглашений HOTEL +.',
     },
     footer: {
       brandDescription:

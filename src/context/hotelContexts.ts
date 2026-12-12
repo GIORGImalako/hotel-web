@@ -2,9 +2,12 @@ import { createContext } from 'react';
 import type {
   Addon,
   Amenity,
+  CurrencyCode,
   NavLinkItem,
   PhilosophyMetric,
   Suite,
+  ToastItem,
+  ToastType,
 } from '../types/hotel';
 import type {
   SupportedLocale,
@@ -33,5 +36,26 @@ export interface ThemeContextValue {
   readonly toggleTheme: () => void;
 }
 
+export interface CurrencyContextValue {
+  readonly currency: CurrencyCode;
+  readonly symbol: string;
+  readonly setCurrency: (next: CurrencyCode) => void;
+  readonly convertFromUsd: (amountUsd: number) => number;
+  readonly formatPrice: (amountUsd: number) => string;
+  readonly formatBookedAmount: (amount: number, code: CurrencyCode) => string;
+}
+
+export interface ToastContextValue {
+  readonly toasts: readonly ToastItem[];
+  readonly showToast: (options: {
+    readonly title?: string;
+    readonly message: string;
+    readonly type?: ToastType;
+  }) => void;
+  readonly dismissToast: (id: string) => void;
+}
+
 export const LanguageContext = createContext<LanguageContextValue | null>(null);
 export const ThemeContext = createContext<ThemeContextValue | null>(null);
+export const CurrencyContext = createContext<CurrencyContextValue | null>(null);
+export const ToastContext = createContext<ToastContextValue | null>(null);

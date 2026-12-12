@@ -1,5 +1,7 @@
 export type AmenityId = 'infinity-pool' | 'hot-springs' | 'fitness-sanctuary';
 
+export type CurrencyCode = 'USD' | 'EUR' | 'GEL';
+
 export interface AmenityMetric {
   readonly label: string;
   readonly value: string;
@@ -34,6 +36,10 @@ export interface Suite {
   readonly sizeSqm: number;
   readonly sizeSqft: number;
   readonly maxGuests: number;
+  readonly ceilingHeightMeters: number;
+  readonly floorPlanDimensions: string;
+  readonly hasPrivateTerrace: boolean;
+  readonly hasHotSpringAccess: boolean;
   readonly bedType: string;
   readonly view: string;
   readonly floor: string;
@@ -43,6 +49,16 @@ export interface Suite {
   readonly fallbackGradient: string;
   readonly highlights: readonly string[];
   readonly amenities: readonly string[];
+}
+
+export interface FloorPlanRoom {
+  readonly id: string;
+  readonly label: string;
+  readonly dimensions: string;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
 }
 
 export type AddonPricingUnit = 'per-stay' | 'per-night' | 'per-guest';
@@ -55,6 +71,12 @@ export interface Addon {
   readonly price: number;
   readonly pricingUnit: AddonPricingUnit;
   readonly detail: string;
+}
+
+export interface HeroAvailabilityState {
+  readonly checkIn: string;
+  readonly checkOut: string;
+  readonly guests: number;
 }
 
 export interface BookingInitialState {
@@ -84,6 +106,7 @@ export type BookingValidationErrors = Partial<
 
 export interface BookingConfirmation {
   readonly referenceCode: string;
+  readonly suiteId: string;
   readonly suiteName: string;
   readonly checkIn: string;
   readonly checkOut: string;
@@ -96,6 +119,39 @@ export interface BookingConfirmation {
   readonly selectedAddons: readonly Addon[];
   readonly guestName: string;
   readonly guestEmail: string;
+}
+
+export interface SavedReservation {
+  readonly referenceCode: string;
+  readonly guestName: string;
+  readonly guestEmail: string;
+  readonly guestPhone: string;
+  readonly arrivalTime: string;
+  readonly specialRequests: string;
+  readonly suiteId: string;
+  readonly suiteName: string;
+  readonly checkIn: string;
+  readonly checkOut: string;
+  readonly nights: number;
+  readonly guests: number;
+  readonly selectedAddonIds: readonly string[];
+  readonly selectedAddonNames: readonly string[];
+  readonly suiteSubtotalUsd: number;
+  readonly addonsSubtotalUsd: number;
+  readonly serviceAndTaxUsd: number;
+  readonly totalAmountUsd: number;
+  readonly totalAmountInBookedCurrency: number;
+  readonly bookedCurrency: CurrencyCode;
+  readonly createdAt: string;
+}
+
+export type ToastType = 'success' | 'info' | 'warning';
+
+export interface ToastItem {
+  readonly id: string;
+  readonly title?: string;
+  readonly message: string;
+  readonly type: ToastType;
 }
 
 export interface PhilosophyMetric {

@@ -1,38 +1,47 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   Calendar,
   Check,
   CheckCircle2,
+  Copy,
+  Loader2,
   ShieldCheck,
   Sparkles,
   Users,
   X,
 } from 'lucide-react';
+import { useCurrency } from '../hooks/useCurrency';
 import { useLanguage } from '../hooks/useLanguage';
+import { useToast } from '../hooks/useToast';
 import type {
   Addon,
   BookingConfirmation,
   BookingFormData,
   BookingInitialState,
   BookingValidationErrors,
+  SavedReservation,
 } from '../types/hotel';
 import {
   addDaysToIsoDate,
   calculateBookingTotals,
   calculateNights,
   computeAddonLineTotal,
-  formatCurrency,
   formatPricingUnit,
   formatReadableDate,
   TODAY_ISO,
 } from '../utils/booking';
+import {
+  copyTextToClipboard,
+  generateBookingReference,
+} from '../utils/reservations';
 import { LuxuryImage } from './LuxuryImage';
 import { LuxurySelect } from './LuxurySelect';
 import type { LuxurySelectOption } from './LuxurySelect';
 
 interface BookingModalProps {
   readonly initialState: BookingInitialState;
+  readonly onReservationCreated: (reservation: SavedReservation) => void;
   readonly onClose: () => void;
 }
 
@@ -55,27 +64,32 @@ function buildInitialFormData(state: BookingInitialState): BookingFormData {
   };
 }
 
-function generateReferenceCode(): string {
-  const randomDigits = Math.floor(100000 + Math.random() * 900000);
-  return `HP-${randomDigits}`;
-}
-
-export function BookingModal({ initialState, onClose }: BookingModalProps) {
+export function BookingModal({
+  initialState,
+  onReservationCreated,
+  onClose,
+}: BookingModalProps) {
   const { locale, dictionary, suites, addons } = useLanguage();
+  const { currency, convertFromUsd, formatPrice } = useCurrency();
+  const { showToast } = useToast();
+
   const [formData, setFormData] = useState<BookingFormData>(() =>
     buildInitialFormData(initialState)
   );
   const [errors, setErrors] = useState<BookingValidationErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(
     null
   );
+  const [copiedCode, setCopiedCode] = useState<boolean>(false);
+  const submitTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !isSubmitting) {
         onClose();
       }
     };
@@ -85,15 +99,23 @@ export function BookingModal({ initialState, onClose }: BookingModalProps) {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [onClose]);
+  }, [onClose, isSubmitting]);
+
+  useEffect(() => {
+    return () => {
+      if (submitTimerRef.current !== null) {
+        window.clearTimeout(submitTimerRef.current);
+      }
+    };
+  }, []);
 
   const suiteOptions = useMemo<readonly LuxurySelectOption[]>(
     () =>
       suites.map((suite) => ({
         value: suite.id,
-        label: `${suite.name} (${formatCurrency(suite.pricePerNight)}${dictionary.booking.summaryNightRateSeparator})`,
+        label: `${suite.name} (${formatPrice(suite.pricePerNight)}${dictionary.booking.summaryNightRateSeparator})`,
       })),
-    [suites, dictionary]
+    [suites, formatPrice, dictionary]
   );
 
   const guestOptions = useMemo<readonly LuxurySelectOption[]>(
@@ -189,6 +211,10 @@ export function BookingModal({ initialState, onClose }: BookingModalProps) {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
+    if (isSubmitting) {
+      return;
+    }
+
     const validationErrors = validateForm();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -196,21 +222,83 @@ export function BookingModal({ initialState, onClose }: BookingModalProps) {
     }
 
     setErrors({});
-    setConfirmation({
-      referenceCode: generateReferenceCode(),
-      suiteName: selectedSuite.name,
-      checkIn: formData.checkIn,
-      checkOut: formData.checkOut,
-      nights: totals.nights,
-      guests: formData.guests,
-      suiteSubtotal: totals.suiteSubtotal,
-      addonsSubtotal: totals.addonsSubtotal,
-      serviceAndTax: totals.serviceAndTax,
-      totalAmount: totals.totalAmount,
-      selectedAddons,
-      guestName: formData.guestName.trim(),
-      guestEmail: formData.guestEmail.trim(),
+    setIsSubmitting(true);
+
+    const trimmedName = formData.guestName.trim();
+    const trimmedEmail = formData.guestEmail.trim();
+    const trimmedPhone = formData.guestPhone.trim();
+    const arrivalIndex = Number(formData.arrivalTime);
+    const arrivalLabel =
+      dictionary.booking.arrivalOptions[arrivalIndex] ??
+      dictionary.booking.arrivalOptions[0];
+
+    submitTimerRef.current = window.setTimeout(() => {
+      const referenceCode = generateBookingReference();
+
+      const savedReservation: SavedReservation = {
+        referenceCode,
+        guestName: trimmedName,
+        guestEmail: trimmedEmail,
+        guestPhone: trimmedPhone,
+        arrivalTime: arrivalLabel,
+        specialRequests: formData.specialRequests.trim(),
+        suiteId: selectedSuite.id,
+        suiteName: selectedSuite.name,
+        checkIn: formData.checkIn,
+        checkOut: formData.checkOut,
+        nights: totals.nights,
+        guests: formData.guests,
+        selectedAddonIds: selectedAddons.map((addon) => addon.id),
+        selectedAddonNames: selectedAddons.map((addon) => addon.name),
+        suiteSubtotalUsd: totals.suiteSubtotal,
+        addonsSubtotalUsd: totals.addonsSubtotal,
+        serviceAndTaxUsd: totals.serviceAndTax,
+        totalAmountUsd: totals.totalAmount,
+        totalAmountInBookedCurrency: convertFromUsd(totals.totalAmount),
+        bookedCurrency: currency,
+        createdAt: new Date().toISOString(),
+      };
+
+      onReservationCreated(savedReservation);
+
+      setConfirmation({
+        referenceCode,
+        suiteId: selectedSuite.id,
+        suiteName: selectedSuite.name,
+        checkIn: formData.checkIn,
+        checkOut: formData.checkOut,
+        nights: totals.nights,
+        guests: formData.guests,
+        suiteSubtotal: totals.suiteSubtotal,
+        addonsSubtotal: totals.addonsSubtotal,
+        serviceAndTax: totals.serviceAndTax,
+        totalAmount: totals.totalAmount,
+        selectedAddons,
+        guestName: trimmedName,
+        guestEmail: trimmedEmail,
+      });
+
+      setIsSubmitting(false);
+
+      showToast({
+        title: dictionary.toasts.reservationConfirmedTitle,
+        message: dictionary.toasts.reservationConfirmedBody
+          .replace('{code}', referenceCode)
+          .replace('{suite}', selectedSuite.name),
+        type: 'success',
+      });
+    }, 1000);
+  };
+
+  const handleCopyReference = async (code: string): Promise<void> => {
+    await copyTextToClipboard(code);
+    setCopiedCode(true);
+    showToast({
+      title: dictionary.toasts.referenceCopiedTitle,
+      message: dictionary.toasts.referenceCopiedBody.replace('{code}', code),
+      type: 'success',
     });
+    window.setTimeout(() => setCopiedCode(false), 2200);
   };
 
   const confirmedSuiteName = selectedSuite.name;
@@ -221,7 +309,11 @@ export function BookingModal({ initialState, onClose }: BookingModalProps) {
       aria-modal="true"
       aria-labelledby="booking-modal-title"
       className="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-3 backdrop-blur-md sm:p-6"
-      onClick={onClose}
+      onClick={() => {
+        if (!isSubmitting) {
+          onClose();
+        }
+      }}
     >
       <div
         className="modal-animate-in luxury-scrollbar relative max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-3xl border border-gold/35 bg-charcoal shadow-obsidian"
@@ -253,8 +345,9 @@ export function BookingModal({ initialState, onClose }: BookingModalProps) {
             type="button"
             aria-label={dictionary.booking.closeAria}
             data-i18n-aria="booking.closeAria"
+            disabled={isSubmitting}
             onClick={onClose}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/30 bg-obsidian/80 text-ivory transition-colors hover:border-champagne hover:text-champagne"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/30 bg-obsidian/80 text-ivory transition-colors hover:border-champagne hover:text-champagne disabled:opacity-50"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -268,13 +361,34 @@ export function BookingModal({ initialState, onClose }: BookingModalProps) {
                 <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
               </div>
 
-              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">
-                <span data-i18n="booking.confirmation.referencePrefix">
-                  {dictionary.booking.confirmation.referencePrefix}
-                </span>{' '}
-                · {confirmation.referenceCode}
-              </p>
-              <h3 className="mt-2 font-serif text-3xl font-medium text-ivory">
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-gold">
+                  <span data-i18n="booking.confirmation.referencePrefix">
+                    {dictionary.booking.confirmation.referencePrefix}
+                  </span>{' '}
+                  · {confirmation.referenceCode}
+                </p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void handleCopyReference(confirmation.referenceCode)
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-charcoal px-3.5 py-1 text-[11px] font-medium text-champagne transition-colors hover:border-champagne hover:bg-gold/15"
+                >
+                  {copiedCode ? (
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span>
+                    {copiedCode
+                      ? dictionary.booking.confirmation.copiedReferenceCode
+                      : dictionary.booking.confirmation.copyReferenceCode}
+                  </span>
+                </button>
+              </div>
+
+              <h3 className="mt-3 font-serif text-3xl font-medium text-ivory">
                 <span data-i18n="booking.confirmation.awaitArrivalPrefix">
                   {dictionary.booking.confirmation.awaitArrivalPrefix}
                 </span>{' '}
@@ -363,7 +477,7 @@ export function BookingModal({ initialState, onClose }: BookingModalProps) {
                   {dictionary.booking.confirmation.guaranteedTotal}
                 </span>
                 <span className="font-serif text-2xl font-semibold metallic-gold-text">
-                  {formatCurrency(confirmation.totalAmount)}
+                  {formatPrice(confirmation.totalAmount)}
                 </span>
               </div>
 
@@ -499,7 +613,7 @@ export function BookingModal({ initialState, onClose }: BookingModalProps) {
                 </div>
               </div>
 
-              {/* Add-ons */}
+              {/* Add-ons: Curate Your Stay */}
               <div>
                 <h3
                   data-i18n="booking.step2"
@@ -562,7 +676,7 @@ export function BookingModal({ initialState, onClose }: BookingModalProps) {
                             {addon.detail}
                           </span>
                           <span className="ml-2 shrink-0 font-serif text-sm font-medium text-champagne">
-                            +{formatCurrency(addon.price)}{' '}
+                            +{formatPrice(addon.price)}{' '}
                             <span className="font-sans text-[10px] text-muted">
                               {formatPricingUnit(
                                 addon.pricingUnit,
@@ -732,10 +846,10 @@ export function BookingModal({ initialState, onClose }: BookingModalProps) {
                 <div className="space-y-3 text-sm">
                   <div className="flex items-center justify-between text-ivory/90">
                     <span>
-                      {formatCurrency(selectedSuite.pricePerNight)} ×{' '}
+                      {formatPrice(selectedSuite.pricePerNight)} ×{' '}
                       {dictionary.grammar.formatNights(totals.nights)}
                     </span>
-                    <span>{formatCurrency(totals.suiteSubtotal)}</span>
+                    <span>{formatPrice(totals.suiteSubtotal)}</span>
                   </div>
 
                   {selectedAddons.map((addon) => (
@@ -745,7 +859,7 @@ export function BookingModal({ initialState, onClose }: BookingModalProps) {
                     >
                       <span>{addon.name}</span>
                       <span className="shrink-0 text-ivory/85">
-                        +{formatCurrency(
+                        +{formatPrice(
                           computeAddonLineTotal(addon, totals.nights, formData.guests)
                         )}
                       </span>
@@ -756,7 +870,7 @@ export function BookingModal({ initialState, onClose }: BookingModalProps) {
                     <span data-i18n="booking.conciergeTaxLabel">
                       {dictionary.booking.conciergeTaxLabel}
                     </span>
-                    <span className="shrink-0">{formatCurrency(totals.serviceAndTax)}</span>
+                    <span className="shrink-0">{formatPrice(totals.serviceAndTax)}</span>
                   </div>
 
                   <div className="border-t border-gold/20 pt-3">
@@ -768,7 +882,7 @@ export function BookingModal({ initialState, onClose }: BookingModalProps) {
                         {dictionary.booking.estimatedTotalLabel}
                       </span>
                       <span className="font-serif text-2xl font-semibold metallic-gold-text">
-                        {formatCurrency(totals.totalAmount)}
+                        {formatPrice(totals.totalAmount)}
                       </span>
                     </div>
                   </div>
@@ -776,12 +890,22 @@ export function BookingModal({ initialState, onClose }: BookingModalProps) {
 
                 <button
                   type="submit"
-                  className="metallic-gold-btn mt-6 flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-xs uppercase tracking-[0.18em]"
+                  disabled={isSubmitting}
+                  className="metallic-gold-btn mt-6 flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-xs uppercase tracking-[0.18em] disabled:cursor-wait disabled:opacity-85"
                 >
-                  <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span data-i18n="booking.confirmReservation">
-                    {dictionary.booking.confirmReservation}
-                  </span>
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+                      <span>{dictionary.booking.confirmingAvailability}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span data-i18n="booking.confirmReservation">
+                        {dictionary.booking.confirmReservation}
+                      </span>
+                    </>
+                  )}
                 </button>
 
                 <p className="mt-4 flex items-center justify-center gap-2 text-center text-[11px] text-muted">
